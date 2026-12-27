@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ManaMenu — Full-Year Family Meal Planner & Change Tracker</title>
+  <title>ManaMenu — Family Weekly Meal Planner &amp; Change Tracker</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -23,6 +23,7 @@
           colors: {
             cream: '#FAF8F4',
             terracotta: '#C2410C',
+            saffron: '#D97706',
             emeraldDeep: '#065F46',
           }
         }
@@ -30,10 +31,10 @@
     };
   </script>
 
-  <!-- Chart.js -->
+  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
@@ -53,10 +54,10 @@
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-10">
 
-  <!-- ==================== STICKY HEADER & FULL-YEAR SELECTOR ==================== -->
+  <!-- ==================== STICKY HEADER & FULL-YEAR NAVIGATOR ==================== -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <!-- Row 1: Brand, Desktop Nav & Backup/Family -->
+      <!-- Row 1: Brand, Desktop Nav & Action Buttons -->
       <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-800 text-amber-300 flex items-center justify-center shadow-sm shrink-0">
@@ -67,13 +68,13 @@
               ManaMenu
             </h1>
             <p class="text-[11px] text-stone-500 font-medium truncate">
-              Full-Year Family Meal Planner &amp; Change Tracker
+              Family Meal Planner &amp; Cloud Sync
             </p>
           </div>
         </div>
 
         <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200">
+        <nav class="hidden lg:flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200">
           <button onclick="switchTab('planner')" id="nav-desktop-planner" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
             <i data-lucide="calendar-days" class="w-4 h-4"></i> Planner
           </button>
@@ -81,27 +82,38 @@
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Dashboard
           </button>
           <button onclick="switchTab('library')" id="nav-desktop-library" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
-            <i data-lucide="book-open" class="w-4 h-4"></i> Food Library
+            <i data-lucide="book-open" class="w-4 h-4"></i> Foods
           </button>
           <button onclick="switchTab('extras')" id="nav-desktop-extras" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
             <i data-lucide="shopping-basket" class="w-4 h-4"></i> Grocery &amp; Prep
           </button>
         </nav>
 
-        <!-- Right Controls: Backup & Family -->
+        <!-- Right Controls: Sync Status Pill, Sync/Share, Family, Backup -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button onclick="openBackupModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200 transition" title="Export / Import Full-Year Backup">
-            <i data-lucide="hard-drive-download" class="w-4 h-4 text-emerald-700"></i>
-            <span class="hidden lg:inline">Backup</span>
+          <button onclick="openSyncModal()" id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition cursor-pointer bg-slate-100 text-slate-700 border-slate-300" title="Click to configure Family Cloud Sync">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="sync-status-text" class="truncate max-w-[110px] sm:max-w-[140px]">Local Only</span>
           </button>
-          <button onclick="openFamilyModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-orange-50 text-orange-900 border border-orange-200 hover:bg-orange-100 transition">
+
+          <button onclick="openSyncModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition" title="Sync &amp; Share with Spouse">
+            <i data-lucide="share-2" class="w-4 h-4 text-emerald-700"></i>
+            <span class="hidden sm:inline">Sync / Share</span>
+          </button>
+
+          <button onclick="openFamilyModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 text-orange-900 border border-orange-200 hover:bg-orange-100 transition" title="Family Profiles">
             <i data-lucide="users" class="w-4 h-4 text-orange-600"></i>
             <span class="hidden sm:inline">Family</span>
+          </button>
+
+          <button onclick="openBackupModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200 transition" title="JSON Backup / Restore">
+            <i data-lucide="hard-drive-download" class="w-4 h-4 text-stone-600"></i>
+            <span class="hidden xl:inline">Backup</span>
           </button>
         </div>
       </div>
 
-      <!-- Row 2: FULL-YEAR DROPDOWN NAVIGATION BAR (Year + Month + 52-Week Dropdown + Arrows) -->
+      <!-- Row 2: Sticky Full-Year Navigator (Year + Month + 52 Weeks + Family Filter Pills) -->
       <div class="py-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
           <!-- Year Dropdown -->
@@ -132,10 +144,8 @@
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
 
-          <!-- Complete 52-Week Dropdown -->
-          <select id="select-week" onchange="onWeekChange(this.value)" class="flex-1 min-w-[190px] max-w-xs sm:max-w-sm px-2.5 py-1.5 rounded-xl border border-emerald-600 bg-emerald-50/60 text-xs sm:text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
-            <!-- Populated dynamically with all 52/53 weeks -->
-          </select>
+          <!-- All 52 Weeks Dropdown -->
+          <select id="select-week" onchange="onWeekChange(this.value)" class="flex-1 min-w-[185px] max-w-xs sm:max-w-sm px-2.5 py-1.5 rounded-xl border border-emerald-600 bg-emerald-50/70 text-xs sm:text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"></select>
 
           <!-- Next Week (>) -->
           <button onclick="stepWeek(1)" class="p-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 transition" title="Next Week">
@@ -148,7 +158,7 @@
           </button>
         </div>
 
-        <!-- Family Member Filter Pills -->
+        <!-- Family Filter Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
           <div id="member-filter-bar" class="flex items-center gap-1.5"></div>
         </div>
@@ -161,41 +171,32 @@
 
     <!-- TAB 1: WEEKLY PLANNER -->
     <section id="tab-planner" class="space-y-4 animate-fade-in">
-      <!-- Planner Controls & Daily Calorie Banner -->
+      <!-- Planner Toolbar & Daily Calorie Banner -->
       <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="toggleBaselineLock()" id="btn-lock-plan" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs">
-            <!-- JS -->
-          </button>
+          <button onclick="toggleBaselineLock()" id="btn-lock-plan" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-xs"></button>
           <button onclick="openCopyWeekModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
             <i data-lucide="copy" class="w-4 h-4 text-emerald-700"></i>
-            Copy From Another Week
+            Copy From Week
           </button>
           <button onclick="autoFillBalancedWeek()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
-            Auto-Fill Balanced Week
+            Auto-Fill Week
           </button>
         </div>
 
-        <div id="day-calorie-banner" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-          <!-- JS -->
-        </div>
+        <div id="day-calorie-banner" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm"></div>
       </div>
 
-      <!-- 7-Day Selector Tabs with Exact Calendar Dates -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="day-tabs">
-        <!-- JS -->
-      </div>
+      <!-- 7-Day Selector Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="day-tabs"></div>
 
-      <!-- 4 Meal Slots Grid (Breakfast, Lunch, Snack, Dinner) -->
-      <div id="meal-slots-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- JS -->
-      </div>
+      <!-- 4 Meal Slots Grid -->
+      <div id="meal-slots-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB 2: FULL-YEAR & WEEKLY ANALYTICS DASHBOARD -->
+    <!-- TAB 2: ANALYTICS & VARIANCE DASHBOARD -->
     <section id="tab-dashboard" class="hidden space-y-5 animate-fade-in">
-      <!-- Dashboard Scope Toggle -->
       <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="font-display font-bold text-stone-800 text-base sm:text-lg" id="dashboard-scope-title">Analytics Dashboard</h2>
@@ -209,9 +210,7 @@
       </div>
 
       <!-- 5 KPI Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="dashboard-kpis">
-        <!-- JS -->
-      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="dashboard-kpis"></div>
 
       <!-- Charts Row 1 -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -248,7 +247,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-          <h3 class="font-display font-bold text-stone-800 text-base">Macronutrient Breakdown (Actual)</h3>
+          <h3 class="font-display font-bold text-stone-800 text-base">Macronutrient Split (Actual)</h3>
           <p class="text-xs text-stone-500 mb-3">Protein, Carbohydrates, and Fats (in grams)</p>
           <div class="relative h-60 w-full flex items-center justify-center">
             <canvas id="chart-macros"></canvas>
@@ -256,17 +255,23 @@
         </div>
       </div>
 
-      <!-- Post-Plan Change Audit Log -->
+      <!-- Searchable Post-Plan Change Audit Log -->
       <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-stone-800 text-base flex items-center gap-2">
               <i data-lucide="history" class="w-4 h-4 text-orange-600"></i>
               Post-Plan Change Audit Log
             </h3>
-            <p class="text-xs text-stone-500">Every deviation from your locked menu with exact calorie delta</p>
+            <p class="text-xs text-stone-500">Every deviation from your locked menu, calorie delta &amp; who edited it</p>
           </div>
-          <span id="audit-count-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200 self-start sm:self-auto"></span>
+          <div class="flex items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="audit-search" oninput="renderDashboard()" placeholder="Search log..." class="pl-8 pr-3 py-1.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <span id="audit-count-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200 shrink-0"></span>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
@@ -274,15 +279,13 @@
               <tr class="bg-stone-50 text-stone-500 text-xs uppercase tracking-wider border-b border-stone-200">
                 <th class="py-3 px-4 font-semibold">Date &amp; Week</th>
                 <th class="py-3 px-4 font-semibold">Meal &amp; Member</th>
-                <th class="py-3 px-4 font-semibold">Planned Dish</th>
-                <th class="py-3 px-4 font-semibold">Actual Eaten</th>
-                <th class="py-3 px-4 font-semibold">Calorie Delta</th>
+                <th class="py-3 px-4 font-semibold">Planned → Actual Dish</th>
+                <th class="py-3 px-4 font-semibold">Delta</th>
                 <th class="py-3 px-4 font-semibold">Reason &amp; Note</th>
+                <th class="py-3 px-4 font-semibold">Edited By</th>
               </tr>
             </thead>
-            <tbody id="audit-log-tbody" class="divide-y divide-stone-100">
-              <!-- JS -->
-            </tbody>
+            <tbody id="audit-log-tbody" class="divide-y divide-stone-100"></tbody>
           </table>
         </div>
       </div>
@@ -293,7 +296,7 @@
       <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="library-search" oninput="renderFoodLibrary()" placeholder="Search Idli, Gutti Vankaya, Pappu, Biryani, Papaya, Sprouts..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input type="text" id="library-search" oninput="renderFoodLibrary()" placeholder="Search Idli, Gutti Vankaya, Pappu, Biryani, Papaya, Ragi Malt..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="library-category" onchange="renderFoodLibrary()" class="px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
@@ -316,14 +319,11 @@
         </div>
       </div>
 
-      <div id="food-library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- JS -->
-      </div>
+      <div id="food-library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- TAB 4: GROCERY, PREP & WHATSAPP -->
     <section id="tab-extras" class="hidden space-y-6 animate-fade-in">
-      <!-- WhatsApp Share Banner -->
       <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 rounded-2xl p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="font-display font-bold text-lg flex items-center gap-2">
@@ -331,12 +331,12 @@
             Share <span id="whatsapp-week-label">This Week</span> on WhatsApp
           </h2>
           <p class="text-emerald-100 text-xs sm:text-sm mt-1">
-            One-click formatted weekly menu and grouped grocery list ready for your family WhatsApp group.
+            Formatted weekly menu &amp; grouped grocery list ready for your family WhatsApp group.
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5 shrink-0">
           <button onclick="copyWhatsAppMenu()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-400 text-emerald-950 hover:bg-amber-300 transition shadow-sm">
-            <i data-lucide="copy" class="w-4 h-4"></i> Copy Weekly Menu
+            <i data-lucide="copy" class="w-4 h-4"></i> Copy Menu for WhatsApp
           </button>
           <button onclick="copyWhatsAppGrocery()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white hover:bg-white/25 border border-white/25 transition">
             <i data-lucide="list-checks" class="w-4 h-4"></i> Copy Grocery List
@@ -345,7 +345,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Auto-Generated Grocery List -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-3">
             <div>
@@ -353,19 +352,16 @@
                 <i data-lucide="shopping-cart" class="w-4 h-4 text-emerald-700"></i>
                 Auto-Generated Weekly Grocery List
               </h3>
-              <p class="text-xs text-stone-500">Compiled from planned meals for the selected week</p>
+              <p class="text-xs text-stone-500">Checked items sync automatically across family phones</p>
             </div>
             <div class="flex gap-2">
               <input type="text" id="extra-grocery-input" placeholder="Add extra item (e.g., Ghee)" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
               <button onclick="addExtraGroceryItem()" class="px-3 py-1.5 rounded-xl bg-emerald-800 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">+ Add</button>
             </div>
           </div>
-          <div id="grocery-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- JS -->
-          </div>
+          <div id="grocery-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- Night-Before Prep Reminders -->
         <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
           <div class="border-b border-stone-100 pb-3">
             <h3 class="font-display font-bold text-stone-800 text-base flex items-center gap-2">
@@ -374,17 +370,14 @@
             </h3>
             <p class="text-xs text-stone-500">Auto-detected soaking, fermenting &amp; marinating tasks</p>
           </div>
-          <div id="prep-reminders-container" class="space-y-3">
-            <!-- JS -->
-          </div>
+          <div id="prep-reminders-container" class="space-y-3"></div>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- ==================== MOBILE BOTTOM NAV ==================== -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-stone-200 px-2 py-1.5 flex justify-around items-center shadow-lg">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-stone-200 px-2 py-1.5 flex justify-around items-center shadow-lg">
     <button onclick="switchTab('planner')" id="nav-mobile-planner" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold">
       <i data-lucide="calendar-days" class="w-5 h-5"></i><span>Planner</span>
     </button>
@@ -401,7 +394,104 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- 1. Add Meal Modal -->
+  <!-- 1. FAMILY CLOUD SYNC & SHARE MODAL -->
+  <div id="modal-sync" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden animate-fade-in">
+      <div class="p-4 border-b border-stone-100 flex items-center justify-between bg-emerald-900 text-white">
+        <div>
+          <h3 class="font-display font-bold text-base flex items-center gap-2">
+            <i data-lucide="cloud" class="w-5 h-5 text-amber-300"></i>
+            Family Cloud Sync &amp; Share
+          </h3>
+          <p class="text-xs text-emerald-200">See each other's meal changes automatically across phones</p>
+        </div>
+        <button onclick="closeModal('modal-sync')" class="p-1.5 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <!-- Status Banner inside Modal -->
+        <div id="sync-modal-banner" class="p-3 rounded-xl text-xs border flex items-start gap-2.5 bg-slate-50 border-slate-200 text-slate-700">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <div id="sync-modal-banner-text">Currently running in Local Only mode. Connect your Google Sheet to sync with your spouse.</div>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Who's using this device?</label>
+            <input type="text" id="sync-device-name" placeholder="e.g., Sujith or Prathima" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Google Script Web App URL</label>
+            <input type="url" id="sync-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Family Secret PIN</label>
+            <div class="relative">
+              <input type="password" id="sync-pin" placeholder="Enter your private family PIN" class="w-full pl-3 pr-16 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button type="button" onclick="togglePinVisibility()" id="btn-toggle-pin" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-700 hover:underline px-1.5 py-0.5">
+                Show
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync Action Buttons -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="saveAndConnectSync()" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white hover:bg-emerald-700 transition shadow-xs">
+            Save &amp; Connect
+          </button>
+          <button onclick="manualSyncNow()" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+          </button>
+          <button onclick="uploadAllLocalDataToCloud()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Upload All Local Data
+          </button>
+          <button onclick="disconnectSync()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            Disconnect
+          </button>
+        </div>
+
+        <!-- Share with Spouse / Family Card (shown when configured) -->
+        <div id="sync-share-card" class="hidden p-3.5 rounded-xl bg-orange-50/80 border border-orange-200 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="heart-handshake" class="w-4 h-4 text-orange-600"></i>
+            <h4 class="font-display font-bold text-sm text-orange-950">Share with Spouse / Family</h4>
+          </div>
+          <p class="text-xs text-orange-900 leading-relaxed">
+            Send this 1-tap setup link to your wife's phone. When she opens it, her ManaMenu connects to the exact same Google Sheet automatically—no typing URLs or PINs!
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copySetupLink()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-orange-900 border border-orange-300 hover:bg-orange-100 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> Copy Setup Link
+            </button>
+            <button onclick="sendSetupLinkWhatsApp()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send on WhatsApp
+            </button>
+          </div>
+          <p class="text-[11px] text-orange-800 font-medium">
+            Keep this setup link private—anyone with it can view and edit your family menu.
+          </p>
+        </div>
+
+        <!-- Collapsible Simple Setup Tip -->
+        <details class="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-600">
+          <summary class="font-semibold text-stone-800 cursor-pointer select-none">
+            Need the Sheet script? Quick setup tip
+          </summary>
+          <p class="mt-2 leading-relaxed">
+            Create a private Google Sheet in Drive, paste the ManaMenu Apps Script into <strong>Extensions → Apps Script</strong>, deploy it as a <strong>Web App</strong>, and paste your <code>/exec</code> URL above along with your Family Secret PIN. No credentials are ever saved in this public GitHub file!
+          </p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add Meal Modal -->
   <div id="modal-add-meal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in">
       <div class="p-4 border-b border-stone-100 flex items-center justify-between bg-emerald-900 text-white">
@@ -414,16 +504,11 @@
         </button>
       </div>
       <div class="p-4 space-y-3.5 overflow-y-auto">
-        <!-- Category Filter Pills -->
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="add-meal-cat-pills"></div>
-
-        <!-- Search & List -->
         <div>
           <input type="text" id="add-meal-search" oninput="renderAddMealDishList()" placeholder="Search dish..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           <div id="add-meal-dish-list" class="max-h-44 overflow-y-auto border border-stone-200 rounded-xl divide-y divide-stone-100"></div>
         </div>
-
-        <!-- Portion -->
         <div>
           <label class="block text-xs font-semibold text-stone-600 mb-1.5">Portion Size</label>
           <div class="grid grid-cols-4 gap-2">
@@ -433,8 +518,6 @@
             <button type="button" onclick="selectAddPortion(2)" data-portion="2" class="portion-btn py-1.5 rounded-xl border text-sm font-semibold">2x</button>
           </div>
         </div>
-
-        <!-- Members -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-semibold text-stone-600">Who is eating this?</label>
@@ -450,7 +533,7 @@
     </div>
   </div>
 
-  <!-- 2. Post-Plan Change / Swap Modal (Supports Library OR Custom Outside Food) -->
+  <!-- 3. Post-Plan Change / Swap Modal -->
   <div id="modal-swap-meal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in">
       <div class="p-4 border-b border-orange-200 flex items-center justify-between bg-orange-50">
@@ -466,13 +549,11 @@
         </button>
       </div>
       <div class="p-4 space-y-4 overflow-y-auto">
-        <!-- Toggle Library vs Custom Outside Food -->
         <div class="grid grid-cols-2 bg-stone-100 p-1 rounded-xl border border-stone-200">
           <button type="button" onclick="setSwapMode('library')" id="swap-mode-library" class="py-1.5 rounded-lg text-xs font-bold transition">Pick from Library</button>
           <button type="button" onclick="setSwapMode('custom')" id="swap-mode-custom" class="py-1.5 rounded-lg text-xs font-bold transition">Custom / Outside Food</button>
         </div>
 
-        <!-- Library Picker -->
         <div id="swap-library-section" class="space-y-3">
           <input type="text" id="swap-dish-search" oninput="renderSwapDishList()" placeholder="Search actual dish eaten..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
           <div id="swap-dish-list" class="max-h-36 overflow-y-auto border border-stone-200 rounded-xl divide-y divide-stone-100"></div>
@@ -484,36 +565,33 @@
           </div>
         </div>
 
-        <!-- Custom Outside Food -->
         <div id="swap-custom-section" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-semibold text-stone-600 mb-1">Outside / Custom Dish Name</label>
-            <input type="text" id="swap-custom-name" placeholder="e.g., Swiggy Domino's Pizza (2 slices)" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            <input type="text" id="swap-custom-name" placeholder="e.g., Swiggy Restaurant Chicken Biryani" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-stone-600 mb-1">Estimated Calories (kcal)</label>
-            <input type="number" id="swap-custom-kcal" value="550" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            <input type="number" id="swap-custom-kcal" value="650" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
           </div>
         </div>
 
-        <!-- Reason -->
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Reason for Change</label>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Change Reason</label>
           <select id="swap-reason" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
-            <option value="Ordered Outside (Swiggy/Zomato)">Ordered Outside (Swiggy/Zomato)</option>
-            <option value="Craving / Mood Change">Craving / Mood Change</option>
-            <option value="Out of Ingredients">Out of Ingredients</option>
-            <option value="Short on Time">Short on Time</option>
-            <option value="Guests / Family Outing">Guests / Family Outing</option>
-            <option value="Health / Light Meal">Health / Light Meal</option>
-            <option value="Leftovers">Leftovers</option>
+            <option value="Dining Out/Ordered">Dining Out/Ordered</option>
+            <option value="Craving">Craving</option>
+            <option value="Time Crunch">Time Crunch</option>
+            <option value="Guest Visit">Guest Visit</option>
+            <option value="Ingredients Missing">Ingredients Missing</option>
+            <option value="Health/Mood">Health/Mood</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
-        <!-- Note -->
         <div>
           <label class="block text-xs font-semibold text-stone-600 mb-1">Optional Note</label>
-          <input type="text" id="swap-note" placeholder="e.g., Late office call, ordered from Paradise" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <input type="text" id="swap-note" placeholder="e.g., Late office call, ordered dinner" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
         </div>
       </div>
       <div class="p-4 border-t border-stone-100 bg-stone-50 flex justify-between items-center">
@@ -526,7 +604,7 @@
     </div>
   </div>
 
-  <!-- 3. Copy From Another Week Modal -->
+  <!-- 4. Copy From Another Week Modal -->
   <div id="modal-copy-week" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden animate-fade-in">
       <div class="p-4 border-b border-stone-100 flex items-center justify-between bg-emerald-900 text-white">
@@ -537,7 +615,7 @@
       </div>
       <div class="p-4 space-y-4">
         <p class="text-xs text-stone-600">
-          Duplicate all planned meals from any previously planned week into <strong id="copy-target-week-label" class="text-emerald-900"></strong> (all copied meals start fresh as "Planned").
+          Duplicate all planned meals into <strong id="copy-target-week-label" class="text-emerald-900"></strong> (copied meals start fresh as "Planned").
         </p>
         <div>
           <label class="block text-xs font-semibold text-stone-600 mb-1">Select Source Week</label>
@@ -551,7 +629,7 @@
     </div>
   </div>
 
-  <!-- 4. Custom Dish Modal -->
+  <!-- 5. Custom Dish Modal -->
   <div id="modal-custom-dish" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in">
       <div class="p-4 border-b border-stone-100 flex items-center justify-between bg-emerald-900 text-white">
@@ -607,6 +685,10 @@
           <label class="block text-xs font-semibold text-stone-600 mb-1">Key Grocery Ingredients (comma-separated)</label>
           <input type="text" id="custom-ingredients" placeholder="e.g., Tamarind, Rice, Peanuts" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Optional Night-Before Prep Note</label>
+          <input type="text" id="custom-prep" placeholder="e.g., Soak dal overnight" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+        </div>
       </div>
       <div class="p-4 border-t border-stone-100 bg-stone-50 flex justify-end gap-2">
         <button onclick="closeModal('modal-custom-dish')" class="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-200">Cancel</button>
@@ -615,7 +697,7 @@
     </div>
   </div>
 
-  <!-- 5. Family Profiles Modal -->
+  <!-- 6. Family Profiles Modal -->
   <div id="modal-family" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in">
       <div class="p-4 border-b border-stone-100 flex items-center justify-between bg-emerald-900 text-white">
@@ -638,21 +720,21 @@
     </div>
   </div>
 
-  <!-- 6. Full-Year Backup (JSON Export / Import) Modal -->
+  <!-- 7. JSON Backup / Restore Modal -->
   <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden animate-fade-in">
       <div class="p-4 border-b border-stone-100 flex items-center justify-between bg-emerald-900 text-white">
-        <h3 class="font-display font-bold text-base">Full-Year Data Backup &amp; Restore</h3>
+        <h3 class="font-display font-bold text-base">JSON Backup &amp; Restore</h3>
         <button onclick="closeModal('modal-backup')" class="p-1.5 rounded-lg hover:bg-white/15">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <div class="p-4 space-y-4">
         <p class="text-xs text-stone-600">
-          All your 52-week meal plans, post-plan changes, and custom dishes are automatically saved in this browser. Use Export/Import to share or move your full year of data to another phone or laptop.
+          Export all your weeks, family profiles, custom dishes, and grocery checkboxes to a timestamped <code>.json</code> file. Importing a backup automatically pushes updates to Google Sheets if connected.
         </p>
         <button onclick="exportBackupJSON()" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white text-sm font-semibold hover:bg-emerald-700 flex items-center justify-center gap-2">
-          <i data-lucide="download" class="w-4 h-4"></i> Download Full-Year Backup (.json)
+          <i data-lucide="download" class="w-4 h-4"></i> Download Backup (.json)
         </button>
         <div class="border-t border-stone-100 pt-3">
           <label class="block text-xs font-semibold text-stone-600 mb-1.5">Restore from Backup File (.json)</label>
@@ -663,15 +745,20 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-stone-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 animate-fade-in">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-    <span id="toast-msg">Saved!</span>
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 right-4 z-50 bg-stone-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 animate-fade-in max-w-[90vw]">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg" class="truncate">Saved!</span>
   </div>
 
   <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
   <script>
-    // ==================== CONSTANTS ====================
-    const STORAGE_KEY = 'manamenu_fullyear_v2';
+    // ==================== STORAGE KEYS & CONSTANTS ====================
+    const SYNC_CONFIG_KEY = 'manamenu_sync_config_v1';
+    const KEY_TS_MAP_KEY  = 'manamenu_key_timestamps_v1';
+    const DIRTY_KEYS_KEY  = 'manamenu_dirty_keys_v1';
+    const KEY_PREFIX      = 'manamenu_kv_'; // Partitioned keys: manamenu_kv_family, manamenu_kv_week_2026_52, etc.
+    const INITIALIZED_KEY = 'manamenu_initialized_v2';
+
     const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -682,95 +769,95 @@
       { id: 'dinner', label: 'Dinner', icon: 'moon', color: 'text-indigo-600' }
     ];
 
-    // 65 South Indian & Everyday Dishes
+    const GROCERY_GROUPS = ['Vegetables', 'Fruits', 'Grains & Dals', 'Dairy & Eggs', 'Meat/Fish', 'Pantry/Spices'];
+
+    // ==================== 65+ SOUTH INDIAN & EVERYDAY DISHES ====================
     const DEFAULT_FOODS = [
       // South Indian Tiffins (12)
-      { id: 'idli', name: 'Idli with Chutney & Sambar (3 pcs)', category: 'South Indian Tiffins', veg: true, kcal: 280, protein: 9, carbs: 54, fat: 3, ingredients: [{n:'Idli Batter / Rice & Urad Dal', g:'Grains, Dals & Spices'}, {n:'Fresh Coconut', g:'Produce (Fruits & Veggies)'}], prepNote: 'Check Idli batter fermentation overnight' },
-      { id: 'masala_dosa', name: 'Masala Dosa (1 pc + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 380, protein: 9, carbs: 58, fat: 12, ingredients: [{n:'Dosa Batter', g:'Grains, Dals & Spices'}, {n:'Potatoes & Onions', g:'Produce (Fruits & Veggies)'}], prepNote: 'Keep Dosa batter fermented overnight' },
-      { id: 'pesarattu', name: 'Pesarattu Upma (MLA Pesarattu)', category: 'South Indian Tiffins', veg: true, kcal: 360, protein: 14, carbs: 54, fat: 9, ingredients: [{n:'Whole Green Moong', g:'Grains, Dals & Spices'}, {n:'Bombay Rava', g:'Grains, Dals & Spices'}, {n:'Ginger & Green Chilies', g:'Produce (Fruits & Veggies)'}], prepNote: 'Soak whole green gram overnight for Pesarattu' },
-      { id: 'ragi_dosa', name: 'Ragi Dosa (2 pcs + Ginger Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 250, protein: 8, carbs: 44, fat: 5, ingredients: [{n:'Ragi Flour', g:'Grains, Dals & Spices'}, {n:'Ginger & Onions', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'ven_pongal', name: 'Ven Pongal (1 bowl + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 340, protein: 10, carbs: 50, fat: 11, ingredients: [{n:'Raw Rice & Moong Dal', g:'Grains, Dals & Spices'}, {n:'Ghee & Black Pepper', g:'Dairy, Eggs & Meat'}] },
-      { id: 'rava_upma', name: 'Rava Upma (1 bowl)', category: 'South Indian Tiffins', veg: true, kcal: 270, protein: 7, carbs: 44, fat: 7, ingredients: [{n:'Bombay Rava', g:'Grains, Dals & Spices'}, {n:'Onions & Curry Leaves', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'uttapam', name: 'Onion Tomato Uttapam (2 pcs)', category: 'South Indian Tiffins', veg: true, kcal: 310, protein: 9, carbs: 50, fat: 8, ingredients: [{n:'Dosa Batter', g:'Grains, Dals & Spices'}, {n:'Onions & Tomatoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'poori_aloo', name: 'Poori (3 pcs) & Potato Curry', category: 'South Indian Tiffins', veg: true, kcal: 460, protein: 9, carbs: 62, fat: 19, ingredients: [{n:'Whole Wheat Flour', g:'Grains, Dals & Spices'}, {n:'Potatoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'punugulu', name: 'Crispy Punugulu (8 pcs + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 330, protein: 8, carbs: 42, fat: 14, ingredients: [{n:'Idli/Dosa Batter', g:'Grains, Dals & Spices'}, {n:'Onions & Green Chilies', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'set_dosa', name: 'Set Dosa (3 pcs + Veg Sagu)', category: 'South Indian Tiffins', veg: true, kcal: 350, protein: 9, carbs: 56, fat: 9, ingredients: [{n:'Dosa Batter & Poha', g:'Grains, Dals & Spices'}, {n:'Mixed Veggies', g:'Produce (Fruits & Veggies)'}], prepNote: 'Soak rice, urad dal & poha for soft Set Dosa' },
-      { id: 'millet_idli', name: 'Millet Idli (3 pcs + Sambar)', category: 'South Indian Tiffins', veg: true, kcal: 240, protein: 9, carbs: 44, fat: 3, ingredients: [{n:'Foxtail Millet & Urad Dal', g:'Grains, Dals & Spices'}], prepNote: 'Soak foxtail millet & urad dal overnight' },
-      { id: 'poha', name: 'Poha / Atukulu Upma (1 bowl)', category: 'South Indian Tiffins', veg: true, kcal: 250, protein: 6, carbs: 45, fat: 5, ingredients: [{n:'Thick Poha & Peanuts', g:'Grains, Dals & Spices'}, {n:'Lemon & Coriander', g:'Produce (Fruits & Veggies)'}] },
+      { id: 'idli', name: 'Idli with Chutney & Sambar (3 pcs)', category: 'South Indian Tiffins', veg: true, kcal: 280, protein: 9, carbs: 54, fat: 3, ingredients: [{n:'Idli Batter / Rice & Urad Dal', g:'Grains & Dals'}, {n:'Fresh Coconut', g:'Pantry/Spices'}], prepNote: 'Check Idli batter fermentation overnight' },
+      { id: 'plain_dosa', name: 'Plain Dosa (2 pcs + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 300, protein: 7, carbs: 52, fat: 7, ingredients: [{n:'Dosa Batter', g:'Grains & Dals'}], prepNote: 'Keep Dosa batter fermented overnight' },
+      { id: 'masala_dosa', name: 'Masala Dosa (1 pc + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 380, protein: 9, carbs: 58, fat: 12, ingredients: [{n:'Dosa Batter', g:'Grains & Dals'}, {n:'Potatoes & Onions', g:'Vegetables'}], prepNote: 'Keep Dosa batter fermented overnight' },
+      { id: 'ragi_dosa', name: 'Ragi Dosa (2 pcs + Ginger Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 250, protein: 8, carbs: 44, fat: 5, ingredients: [{n:'Ragi Flour', g:'Grains & Dals'}, {n:'Ginger & Onions', g:'Vegetables'}] },
+      { id: 'pesarattu', name: 'Pesarattu Upma (MLA Pesarattu)', category: 'South Indian Tiffins', veg: true, kcal: 360, protein: 14, carbs: 54, fat: 9, ingredients: [{n:'Whole Green Moong', g:'Grains & Dals'}, {n:'Bombay Rava', g:'Grains & Dals'}, {n:'Ginger & Green Chilies', g:'Vegetables'}], prepNote: 'Soak green gram for Pesarattu' },
+      { id: 'ven_pongal', name: 'Ven Pongal (1 bowl + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 340, protein: 10, carbs: 50, fat: 11, ingredients: [{n:'Raw Rice & Moong Dal', g:'Grains & Dals'}, {n:'Ghee & Black Pepper', g:'Dairy & Eggs'}] },
+      { id: 'upma', name: 'Rava Upma (1 bowl)', category: 'South Indian Tiffins', veg: true, kcal: 270, protein: 7, carbs: 44, fat: 7, ingredients: [{n:'Bombay Rava', g:'Grains & Dals'}, {n:'Onions & Curry Leaves', g:'Vegetables'}] },
+      { id: 'uttapam', name: 'Onion Tomato Uttapam (2 pcs)', category: 'South Indian Tiffins', veg: true, kcal: 310, protein: 9, carbs: 50, fat: 8, ingredients: [{n:'Dosa Batter', g:'Grains & Dals'}, {n:'Onions & Tomatoes', g:'Vegetables'}] },
+      { id: 'garelu', name: 'Garelu / Medu Vada (2 pcs + Chutney)', category: 'South Indian Tiffins', veg: true, kcal: 290, protein: 8, carbs: 32, fat: 14, ingredients: [{n:'Urad Dal', g:'Grains & Dals'}, {n:'Cooking Oil', g:'Pantry/Spices'}], prepNote: 'Soak urad dal 4 hours for crispy Garelu' },
+      { id: 'poori', name: 'Poori (3 pcs) & Potato Curry', category: 'South Indian Tiffins', veg: true, kcal: 460, protein: 9, carbs: 62, fat: 19, ingredients: [{n:'Whole Wheat Flour', g:'Grains & Dals'}, {n:'Potatoes', g:'Vegetables'}] },
+      { id: 'appam', name: 'Appam (2 pcs + Veg Stew)', category: 'South Indian Tiffins', veg: true, kcal: 310, protein: 6, carbs: 50, fat: 9, ingredients: [{n:'Raw Rice & Coconut Milk', g:'Pantry/Spices'}], prepNote: 'Soak rice and ferment Appam batter overnight' },
+      { id: 'poha', name: 'Poha / Atukulu Upma (1 bowl)', category: 'South Indian Tiffins', veg: true, kcal: 250, protein: 6, carbs: 45, fat: 5, ingredients: [{n:'Thick Poha & Peanuts', g:'Grains & Dals'}, {n:'Lemon & Coriander', g:'Vegetables'}] },
 
-      // Curries & Rice Mains (18)
-      { id: 'tomato_pappu', name: 'Andhra Tomato Pappu (1 bowl)', category: 'Curries & Rice Mains', veg: true, kcal: 190, protein: 10, carbs: 26, fat: 5, ingredients: [{n:'Toor Dal & Tamarind', g:'Grains, Dals & Spices'}, {n:'Tomatoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'palakura_pappu', name: 'Palakura (Spinach) Pappu', category: 'Curries & Rice Mains', veg: true, kcal: 185, protein: 11, carbs: 24, fat: 5, ingredients: [{n:'Toor Dal', g:'Grains, Dals & Spices'}, {n:'Spinach (Palakura)', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'mudda_pappu', name: 'Mudda Pappu, Ghee & Avakaya', category: 'Curries & Rice Mains', veg: true, kcal: 260, protein: 10, carbs: 28, fat: 12, ingredients: [{n:'Toor Dal & Avakaya', g:'Grains, Dals & Spices'}, {n:'Ghee', g:'Dairy, Eggs & Meat'}] },
-      { id: 'gutti_vankaya', name: 'Gutti Vankaya (Stuffed Brinjal) Curry', category: 'Curries & Rice Mains', veg: true, kcal: 230, protein: 6, carbs: 18, fat: 15, ingredients: [{n:'Small Brinjals (Vankaya)', g:'Produce (Fruits & Veggies)'}, {n:'Peanuts & Sesame', g:'Grains, Dals & Spices'}] },
-      { id: 'bendakaya_fry', name: 'Bendakaya (Okra) Peanut Fry', category: 'Curries & Rice Mains', veg: true, kcal: 175, protein: 5, carbs: 14, fat: 11, ingredients: [{n:'Lady Finger (Bendakaya)', g:'Produce (Fruits & Veggies)'}, {n:'Peanuts', g:'Grains, Dals & Spices'}] },
-      { id: 'dondakaya_fry', name: 'Dondakaya (Ivy Gourd) Fry', category: 'Curries & Rice Mains', veg: true, kcal: 165, protein: 4, carbs: 16, fat: 10, ingredients: [{n:'Ivy Gourd (Dondakaya)', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'aloo_fry', name: 'Crispy Aloo (Potato) Fry', category: 'Curries & Rice Mains', veg: true, kcal: 220, protein: 4, carbs: 30, fat: 10, ingredients: [{n:'Potatoes & Curry Leaves', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'sambar_rice', name: 'Sambar Rice (1.5 cups)', category: 'Curries & Rice Mains', veg: true, kcal: 360, protein: 11, carbs: 62, fat: 7, ingredients: [{n:'Sona Masoori Rice & Toor Dal', g:'Grains, Dals & Spices'}, {n:'Drumsticks & Carrots', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'curd_rice', name: 'Curd Rice / Perugu Annam (1 bowl)', category: 'Curries & Rice Mains', veg: true, kcal: 290, protein: 9, carbs: 46, fat: 8, ingredients: [{n:'Sona Masoori Rice', g:'Grains, Dals & Spices'}, {n:'Fresh Curd', g:'Dairy, Eggs & Meat'}] },
-      { id: 'pulihora', name: 'Tamarind Pulihora (1.5 cups)', category: 'Curries & Rice Mains', veg: true, kcal: 350, protein: 7, carbs: 58, fat: 10, ingredients: [{n:'Rice, Tamarind & Peanuts', g:'Grains, Dals & Spices'}, {n:'Curry Leaves', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'lemon_rice', name: 'Lemon Rice / Chitrannam (1.5 cups)', category: 'Curries & Rice Mains', veg: true, kcal: 330, protein: 7, carbs: 56, fat: 9, ingredients: [{n:'Rice & Peanuts', g:'Grains, Dals & Spices'}, {n:'Lemons', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'veg_pulao', name: 'South Indian Vegetable Pulao', category: 'Curries & Rice Mains', veg: true, kcal: 370, protein: 8, carbs: 58, fat: 11, ingredients: [{n:'Basmati Rice', g:'Grains, Dals & Spices'}, {n:'Carrots, Beans & Peas', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'rasam_rice', name: 'Pepper Rasam & Steamed Rice', category: 'Curries & Rice Mains', veg: true, kcal: 310, protein: 7, carbs: 60, fat: 4, ingredients: [{n:'Rice & Rasam Powder', g:'Grains, Dals & Spices'}, {n:'Tomatoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'chapati_paneer', name: 'Chapati (2 pcs) & Paneer Curry', category: 'Curries & Rice Mains', veg: true, kcal: 440, protein: 19, carbs: 44, fat: 20, ingredients: [{n:'Whole Wheat Flour', g:'Grains, Dals & Spices'}, {n:'Fresh Paneer', g:'Dairy, Eggs & Meat'}] },
-      { id: 'dal_phulka', name: 'Dal Tadka & 2 Phulkas', category: 'Curries & Rice Mains', veg: true, kcal: 350, protein: 14, carbs: 56, fat: 7, ingredients: [{n:'Whole Wheat Flour & Toor Dal', g:'Grains, Dals & Spices'}] },
-      { id: 'methi_dal', name: 'Methi (Menthi Kura) Dal', category: 'Curries & Rice Mains', veg: true, kcal: 185, protein: 10, carbs: 25, fat: 5, ingredients: [{n:'Toor Dal', g:'Grains, Dals & Spices'}, {n:'Fresh Methi Leaves', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'drumstick_sambar', name: 'Drumstick Sambar (1 bowl)', category: 'Curries & Rice Mains', veg: true, kcal: 145, protein: 7, carbs: 22, fat: 3, ingredients: [{n:'Drumsticks', g:'Produce (Fruits & Veggies)'}, {n:'Toor Dal', g:'Grains, Dals & Spices'}] },
-      { id: 'steamed_rice', name: 'Steamed White Rice (1 cup)', category: 'Curries & Rice Mains', veg: true, kcal: 205, protein: 4, carbs: 45, fat: 0.5, ingredients: [{n:'Sona Masoori Rice', g:'Grains, Dals & Spices'}] },
+      // Curries & Rice Mains (20)
+      { id: 'tomato_pappu', name: 'Tomato Pappu (1 bowl)', category: 'Curries & Rice Mains', veg: true, kcal: 190, protein: 10, carbs: 26, fat: 5, ingredients: [{n:'Toor Dal', g:'Grains & Dals'}, {n:'Tomatoes', g:'Vegetables'}, {n:'Tamarind', g:'Pantry/Spices'}] },
+      { id: 'palakura_pappu', name: 'Palakura (Spinach) Pappu', category: 'Curries & Rice Mains', veg: true, kcal: 185, protein: 11, carbs: 24, fat: 5, ingredients: [{n:'Toor Dal', g:'Grains & Dals'}, {n:'Spinach (Palakura)', g:'Vegetables'}] },
+      { id: 'mudda_pappu', name: 'Mudda Pappu, Ghee & Avakaya', category: 'Curries & Rice Mains', veg: true, kcal: 260, protein: 10, carbs: 28, fat: 12, ingredients: [{n:'Toor Dal', g:'Grains & Dals'}, {n:'Ghee', g:'Dairy & Eggs'}, {n:'Avakaya Pickle', g:'Pantry/Spices'}] },
+      { id: 'gongura_pappu', name: 'Gongura Pappu (1 bowl)', category: 'Curries & Rice Mains', veg: true, kcal: 195, protein: 10, carbs: 25, fat: 6, ingredients: [{n:'Toor Dal', g:'Grains & Dals'}, {n:'Gongura Leaves', g:'Vegetables'}] },
+      { id: 'sambar', name: 'Drumstick Sambar (1 bowl)', category: 'Curries & Rice Mains', veg: true, kcal: 145, protein: 7, carbs: 22, fat: 3, ingredients: [{n:'Drumsticks & Carrots', g:'Vegetables'}, {n:'Sambar Powder', g:'Pantry/Spices'}] },
+      { id: 'rasam', name: 'Pepper Rasam & Rice', category: 'Curries & Rice Mains', veg: true, kcal: 310, protein: 7, carbs: 60, fat: 4, ingredients: [{n:'Sona Masoori Rice', g:'Grains & Dals'}, {n:'Rasam Powder', g:'Pantry/Spices'}, {n:'Tomatoes', g:'Vegetables'}] },
+      { id: 'gutti_vankaya', name: 'Gutti Vankaya Curry', category: 'Curries & Rice Mains', veg: true, kcal: 230, protein: 6, carbs: 18, fat: 15, ingredients: [{n:'Small Brinjals (Vankaya)', g:'Vegetables'}, {n:'Peanuts & Sesame', g:'Pantry/Spices'}] },
+      { id: 'bendakaya_fry', name: 'Bendakaya (Okra) Peanut Fry', category: 'Curries & Rice Mains', veg: true, kcal: 175, protein: 5, carbs: 14, fat: 11, ingredients: [{n:'Lady Finger (Bendakaya)', g:'Vegetables'}, {n:'Peanuts', g:'Pantry/Spices'}] },
+      { id: 'aloo_fry', name: 'Crispy Aloo (Potato) Fry', category: 'Curries & Rice Mains', veg: true, kcal: 220, protein: 4, carbs: 30, fat: 10, ingredients: [{n:'Potatoes & Curry Leaves', g:'Vegetables'}] },
+      { id: 'beerakaya_curry', name: 'Beerakaya (Ridge Gourd) Curry', category: 'Curries & Rice Mains', veg: true, kcal: 140, protein: 4, carbs: 16, fat: 6, ingredients: [{n:'Ridge Gourd (Beerakaya)', g:'Vegetables'}, {n:'Milk', g:'Dairy & Eggs'}] },
+      { id: 'dondakaya_fry', name: 'Dondakaya (Ivy Gourd) Fry', category: 'Curries & Rice Mains', veg: true, kcal: 165, protein: 4, carbs: 16, fat: 10, ingredients: [{n:'Ivy Gourd (Dondakaya)', g:'Vegetables'}] },
+      { id: 'majjiga_pulusu', name: 'Majjiga Pulusu (Curd Stew)', category: 'Curries & Rice Mains', veg: true, kcal: 150, protein: 6, carbs: 10, fat: 9, ingredients: [{n:'Fresh Curd', g:'Dairy & Eggs'}, {n:'Bottle Gourd / Okra', g:'Vegetables'}] },
+      { id: 'curd_rice', name: 'Curd Rice / Perugu Annam', category: 'Curries & Rice Mains', veg: true, kcal: 290, protein: 9, carbs: 46, fat: 8, ingredients: [{n:'Sona Masoori Rice', g:'Grains & Dals'}, {n:'Fresh Curd', g:'Dairy & Eggs'}] },
+      { id: 'pulihora', name: 'Tamarind Pulihora (1.5 cups)', category: 'Curries & Rice Mains', veg: true, kcal: 350, protein: 7, carbs: 58, fat: 10, ingredients: [{n:'Sona Masoori Rice', g:'Grains & Dals'}, {n:'Tamarind & Peanuts', g:'Pantry/Spices'}] },
+      { id: 'veg_pulao', name: 'Vegetable Pulao (1.5 cups)', category: 'Curries & Rice Mains', veg: true, kcal: 370, protein: 8, carbs: 58, fat: 11, ingredients: [{n:'Basmati Rice', g:'Grains & Dals'}, {n:'Carrots, Beans & Peas', g:'Vegetables'}] },
+      { id: 'chapati', name: 'Chapati (2 pcs) & Paneer Curry', category: 'Curries & Rice Mains', veg: true, kcal: 440, protein: 19, carbs: 44, fat: 20, ingredients: [{n:'Whole Wheat Flour', g:'Grains & Dals'}, {n:'Fresh Paneer', g:'Dairy & Eggs'}] },
+      { id: 'ragi_sangati', name: 'Ragi Sangati (1 ball + Pappu)', category: 'Curries & Rice Mains', veg: true, kcal: 310, protein: 9, carbs: 58, fat: 4, ingredients: [{n:'Ragi Flour & Rice', g:'Grains & Dals'}] },
+      { id: 'steamed_rice', name: 'Steamed White Rice (1 cup)', category: 'Curries & Rice Mains', veg: true, kcal: 205, protein: 4, carbs: 45, fat: 0.5, ingredients: [{n:'Sona Masoori Rice', g:'Grains & Dals'}] },
+      { id: 'dal_phulka', name: 'Dal Tadka & 2 Phulkas', category: 'Curries & Rice Mains', veg: true, kcal: 350, protein: 14, carbs: 56, fat: 7, ingredients: [{n:'Whole Wheat Flour & Toor Dal', g:'Grains & Dals'}] },
+      { id: 'lemon_rice', name: 'Lemon Rice / Chitrannam', category: 'Curries & Rice Mains', veg: true, kcal: 330, protein: 7, carbs: 56, fat: 9, ingredients: [{n:'Sona Masoori Rice', g:'Grains & Dals'}, {n:'Lemons', g:'Fruits'}] },
 
       // Non-Veg Specials (8)
-      { id: 'hyd_biryani', name: 'Hyderabadi Chicken Biryani (Home, 1 plate)', category: 'Non-Veg Specials', veg: false, kcal: 540, protein: 30, carbs: 62, fat: 18, ingredients: [{n:'Basmati Rice', g:'Grains, Dals & Spices'}, {n:'Chicken & Curd', g:'Dairy, Eggs & Meat'}, {n:'Mint & Coriander', g:'Produce (Fruits & Veggies)'}], prepNote: 'Marinate chicken overnight for Dum Biryani' },
-      { id: 'andhra_chicken', name: 'Andhra Chicken Curry (1 bowl)', category: 'Non-Veg Specials', veg: false, kcal: 320, protein: 28, carbs: 8, fat: 19, ingredients: [{n:'Chicken (Curry Cut)', g:'Dairy, Eggs & Meat'}, {n:'Onions & Tomatoes', g:'Produce (Fruits & Veggies)'}], prepNote: 'Marinate chicken with turmeric & chili powder' },
-      { id: 'boiled_eggs', name: 'Boiled Eggs (2 pcs)', category: 'Non-Veg Specials', veg: false, kcal: 155, protein: 13, carbs: 1, fat: 11, ingredients: [{n:'Eggs', g:'Dairy, Eggs & Meat'}] },
-      { id: 'egg_bhurji', name: 'Egg Bhurji (2 eggs)', category: 'Non-Veg Specials', veg: false, kcal: 230, protein: 14, carbs: 6, fat: 16, ingredients: [{n:'Eggs', g:'Dairy, Eggs & Meat'}, {n:'Onions & Tomatoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'chicken_fry', name: 'Spicy Kodi Vepudu (Chicken Fry)', category: 'Non-Veg Specials', veg: false, kcal: 340, protein: 29, carbs: 6, fat: 21, ingredients: [{n:'Chicken', g:'Dairy, Eggs & Meat'}, {n:'Curry Leaves', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'fish_pulusu', name: 'Nellore Fish Pulusu (2 pcs + Gravy)', category: 'Non-Veg Specials', veg: false, kcal: 270, protein: 26, carbs: 10, fat: 13, ingredients: [{n:'Fresh Fish Steaks', g:'Dairy, Eggs & Meat'}, {n:'Raw Mango & Tamarind', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'mutton_curry', name: 'Telangana Mutton Curry (1 bowl)', category: 'Non-Veg Specials', veg: false, kcal: 390, protein: 27, carbs: 8, fat: 28, ingredients: [{n:'Mutton (Curry Cut)', g:'Dairy, Eggs & Meat'}], prepNote: 'Marinate mutton ahead for tender curry' },
-      { id: 'omelette', name: 'Masala Omelette (2 eggs)', category: 'Non-Veg Specials', veg: false, kcal: 210, protein: 13, carbs: 4, fat: 15, ingredients: [{n:'Eggs', g:'Dairy, Eggs & Meat'}, {n:'Onions & Coriander', g:'Produce (Fruits & Veggies)'}] },
+      { id: 'chicken_biryani', name: 'Chicken Biryani (Home, 1 plate)', category: 'Non-Veg Specials', veg: false, kcal: 540, protein: 30, carbs: 62, fat: 18, ingredients: [{n:'Basmati Rice', g:'Grains & Dals'}, {n:'Chicken', g:'Meat/Fish'}, {n:'Fresh Curd', g:'Dairy & Eggs'}], prepNote: 'Marinate chicken overnight for Dum Biryani' },
+      { id: 'chicken_curry', name: 'Andhra Chicken Curry (1 bowl)', category: 'Non-Veg Specials', veg: false, kcal: 320, protein: 28, carbs: 8, fat: 19, ingredients: [{n:'Chicken (Curry Cut)', g:'Meat/Fish'}, {n:'Onions & Tomatoes', g:'Vegetables'}], prepNote: 'Marinate chicken with turmeric & chili powder' },
+      { id: 'natukodi_pulusu', name: 'Natukodi Pulusu (Country Chicken)', category: 'Non-Veg Specials', veg: false, kcal: 340, protein: 30, carbs: 7, fat: 21, ingredients: [{n:'Country Chicken (Natukodi)', g:'Meat/Fish'}, {n:'Whole Spices', g:'Pantry/Spices'}], prepNote: 'Marinate Natukodi ahead for tender cooking' },
+      { id: 'mutton_curry', name: 'Telangana Mutton Curry', category: 'Non-Veg Specials', veg: false, kcal: 390, protein: 27, carbs: 8, fat: 28, ingredients: [{n:'Mutton (Curry Cut)', g:'Meat/Fish'}], prepNote: 'Marinate mutton overnight' },
+      { id: 'fish_pulusu', name: 'Nellore Fish Pulusu (2 pcs)', category: 'Non-Veg Specials', veg: false, kcal: 270, protein: 26, carbs: 10, fat: 13, ingredients: [{n:'Fresh Fish Steaks', g:'Meat/Fish'}, {n:'Tamarind', g:'Pantry/Spices'}] },
+      { id: 'egg_curry', name: 'Andhra Egg Curry (2 eggs)', category: 'Non-Veg Specials', veg: false, kcal: 250, protein: 14, carbs: 8, fat: 18, ingredients: [{n:'Eggs', g:'Dairy & Eggs'}, {n:'Onions & Tomatoes', g:'Vegetables'}] },
+      { id: 'boiled_eggs', name: 'Boiled Eggs (2 pcs)', category: 'Non-Veg Specials', veg: false, kcal: 155, protein: 13, carbs: 1, fat: 11, ingredients: [{n:'Eggs', g:'Dairy & Eggs'}] },
+      { id: 'omelette', name: 'Masala Omelette (2 eggs)', category: 'Non-Veg Specials', veg: false, kcal: 210, protein: 13, carbs: 4, fat: 15, ingredients: [{n:'Eggs', g:'Dairy & Eggs'}, {n:'Onions & Green Chilies', g:'Vegetables'}] },
 
-      // Fruits (10)
-      { id: 'banana', name: 'Banana (1 medium)', category: 'Fruits', veg: true, kcal: 105, protein: 1.3, carbs: 27, fat: 0.3, ingredients: [{n:'Bananas', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'apple', name: 'Apple (1 medium)', category: 'Fruits', veg: true, kcal: 95, protein: 0.5, carbs: 25, fat: 0.3, ingredients: [{n:'Apples', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'papaya', name: 'Papaya Bowl (1 cup)', category: 'Fruits', veg: true, kcal: 65, protein: 1, carbs: 16, fat: 0.4, ingredients: [{n:'Ripe Papaya', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'pomegranate', name: 'Pomegranate Bowl (1 cup)', category: 'Fruits', veg: true, kcal: 130, protein: 2.5, carbs: 30, fat: 1.5, ingredients: [{n:'Pomegranates', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'guava', name: 'Guava / Jamakaya (1 medium)', category: 'Fruits', veg: true, kcal: 70, protein: 2.5, carbs: 14, fat: 1, ingredients: [{n:'Guavas', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'watermelon', name: 'Watermelon Bowl (1.5 cups)', category: 'Fruits', veg: true, kcal: 70, protein: 1.4, carbs: 17, fat: 0.3, ingredients: [{n:'Watermelon', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'orange', name: 'Orange / Mosambi (1 medium)', category: 'Fruits', veg: true, kcal: 65, protein: 1.2, carbs: 15, fat: 0.2, ingredients: [{n:'Oranges', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'mango', name: 'Mango Slices (1 cup)', category: 'Fruits', veg: true, kcal: 100, protein: 1.4, carbs: 25, fat: 0.6, ingredients: [{n:'Mangoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'grapes', name: 'Fresh Grapes (1 cup)', category: 'Fruits', veg: true, kcal: 104, protein: 1, carbs: 27, fat: 0.2, ingredients: [{n:'Grapes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'mixed_fruit', name: 'Mixed Fruit Bowl (1.5 cups)', category: 'Fruits', veg: true, kcal: 115, protein: 1.5, carbs: 28, fat: 0.5, ingredients: [{n:'Seasonal Mixed Fruits', g:'Produce (Fruits & Veggies)'}] },
+      // Fruits (9)
+      { id: 'banana', name: 'Banana (1 medium)', category: 'Fruits', veg: true, kcal: 105, protein: 1.3, carbs: 27, fat: 0.3, ingredients: [{n:'Bananas', g:'Fruits'}] },
+      { id: 'apple', name: 'Apple (1 medium)', category: 'Fruits', veg: true, kcal: 95, protein: 0.5, carbs: 25, fat: 0.3, ingredients: [{n:'Apples', g:'Fruits'}] },
+      { id: 'papaya', name: 'Papaya Bowl (1 cup)', category: 'Fruits', veg: true, kcal: 65, protein: 1, carbs: 16, fat: 0.4, ingredients: [{n:'Ripe Papaya', g:'Fruits'}] },
+      { id: 'guava', name: 'Guava / Jamakaya (1 medium)', category: 'Fruits', veg: true, kcal: 70, protein: 2.5, carbs: 14, fat: 1, ingredients: [{n:'Guavas', g:'Fruits'}] },
+      { id: 'mango', name: 'Mango Slices (1 cup)', category: 'Fruits', veg: true, kcal: 100, protein: 1.4, carbs: 25, fat: 0.6, ingredients: [{n:'Mangoes', g:'Fruits'}] },
+      { id: 'pomegranate', name: 'Pomegranate Bowl (1 cup)', category: 'Fruits', veg: true, kcal: 130, protein: 2.5, carbs: 30, fat: 1.5, ingredients: [{n:'Pomegranates', g:'Fruits'}] },
+      { id: 'watermelon', name: 'Watermelon Bowl (1.5 cups)', category: 'Fruits', veg: true, kcal: 70, protein: 1.4, carbs: 17, fat: 0.3, ingredients: [{n:'Watermelon', g:'Fruits'}] },
+      { id: 'grapes', name: 'Fresh Grapes (1 cup)', category: 'Fruits', veg: true, kcal: 104, protein: 1, carbs: 27, fat: 0.2, ingredients: [{n:'Grapes', g:'Fruits'}] },
+      { id: 'orange', name: 'Orange / Mosambi (1 medium)', category: 'Fruits', veg: true, kcal: 65, protein: 1.2, carbs: 15, fat: 0.2, ingredients: [{n:'Oranges', g:'Fruits'}] },
 
-      // Veggies & Salads (8)
-      { id: 'cucumber_salad', name: 'Cucumber & Carrot Salad', category: 'Veggies & Salads', veg: true, kcal: 55, protein: 1.5, carbs: 12, fat: 0.3, ingredients: [{n:'Cucumber & Carrots', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'sprouts_chaat', name: 'Moong Sprouts Chaat (1 bowl)', category: 'Veggies & Salads', veg: true, kcal: 150, protein: 10, carbs: 24, fat: 2, ingredients: [{n:'Green Moong Sprouts', g:'Produce (Fruits & Veggies)'}], prepNote: 'Soak & sprout green moong 24h prior' },
-      { id: 'sweet_corn', name: 'Boiled Masala Sweet Corn (1 cup)', category: 'Veggies & Salads', veg: true, kcal: 145, protein: 5, carbs: 30, fat: 2, ingredients: [{n:'Sweet Corn', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'beetroot_poriyal', name: 'Beetroot Coconut Poriyal', category: 'Veggies & Salads', veg: true, kcal: 140, protein: 4, carbs: 20, fat: 5, ingredients: [{n:'Beetroot & Coconut', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'cabbage_poriyal', name: 'Cabbage & Moong Dal Poriyal', category: 'Veggies & Salads', veg: true, kcal: 135, protein: 6, carbs: 16, fat: 5, ingredients: [{n:'Cabbage', g:'Produce (Fruits & Veggies)'}, {n:'Moong Dal', g:'Grains, Dals & Spices'}] },
-      { id: 'broccoli_beans', name: 'Steamed Broccoli & Beans', category: 'Veggies & Salads', veg: true, kcal: 85, protein: 5, carbs: 14, fat: 1, ingredients: [{n:'Broccoli & French Beans', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'kosambari', name: 'South Indian Kosambari Salad', category: 'Veggies & Salads', veg: true, kcal: 130, protein: 6, carbs: 20, fat: 3, ingredients: [{n:'Moong Dal', g:'Grains, Dals & Spices'}, {n:'Cucumber & Carrot', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'sorakaya_curry', name: 'Sorakaya (Bottle Gourd) Curry', category: 'Veggies & Salads', veg: true, kcal: 130, protein: 4, carbs: 16, fat: 5, ingredients: [{n:'Bottle Gourd', g:'Produce (Fruits & Veggies)'}] },
+      // Veggies & Salads (6)
+      { id: 'cucumber_salad', name: 'Cucumber-Carrot Salad', category: 'Veggies & Salads', veg: true, kcal: 55, protein: 1.5, carbs: 12, fat: 0.3, ingredients: [{n:'Cucumber & Carrots', g:'Vegetables'}] },
+      { id: 'sprouts', name: 'Moong Sprouts Chaat (1 bowl)', category: 'Veggies & Salads', veg: true, kcal: 150, protein: 10, carbs: 24, fat: 2, ingredients: [{n:'Green Moong Sprouts', g:'Vegetables'}], prepNote: 'Soak & sprout green moong 24h prior' },
+      { id: 'boiled_corn', name: 'Boiled Sweet Corn (1 cup)', category: 'Veggies & Salads', veg: true, kcal: 145, protein: 5, carbs: 30, fat: 2, ingredients: [{n:'Sweet Corn', g:'Vegetables'}] },
+      { id: 'beetroot_poriyal', name: 'Beetroot Poriyal', category: 'Veggies & Salads', veg: true, kcal: 140, protein: 4, carbs: 20, fat: 5, ingredients: [{n:'Beetroot', g:'Vegetables'}, {n:'Fresh Coconut', g:'Pantry/Spices'}] },
+      { id: 'cabbage_poriyal', name: 'Cabbage & Moong Dal Poriyal', category: 'Veggies & Salads', veg: true, kcal: 135, protein: 6, carbs: 16, fat: 5, ingredients: [{n:'Cabbage', g:'Vegetables'}, {n:'Moong Dal', g:'Grains & Dals'}] },
+      { id: 'kosambari', name: 'South Indian Kosambari Salad', category: 'Veggies & Salads', veg: true, kcal: 130, protein: 6, carbs: 20, fat: 3, ingredients: [{n:'Moong Dal', g:'Grains & Dals'}, {n:'Cucumber & Carrot', g:'Vegetables'}] },
 
-      // Snacks & Drinks (9)
-      { id: 'filter_coffee', name: 'South Indian Filter Coffee', category: 'Snacks & Drinks', veg: true, kcal: 90, protein: 3, carbs: 11, fat: 3.5, ingredients: [{n:'Filter Coffee Powder', g:'Grains, Dals & Spices'}, {n:'Milk', g:'Dairy, Eggs & Meat'}] },
-      { id: 'masala_chai', name: 'Ginger Masala Chai', category: 'Snacks & Drinks', veg: true, kcal: 85, protein: 2.5, carbs: 12, fat: 3, ingredients: [{n:'Tea Powder', g:'Grains, Dals & Spices'}, {n:'Milk', g:'Dairy, Eggs & Meat'}] },
-      { id: 'buttermilk', name: 'Spiced Buttermilk / Majjiga', category: 'Snacks & Drinks', veg: true, kcal: 60, protein: 3, carbs: 5, fat: 3, ingredients: [{n:'Fresh Curd', g:'Dairy, Eggs & Meat'}] },
-      { id: 'ragi_malt', name: 'Ragi Malt / Java (1 glass)', category: 'Snacks & Drinks', veg: true, kcal: 120, protein: 4, carbs: 24, fat: 1, ingredients: [{n:'Ragi Flour', g:'Grains, Dals & Spices'}] },
-      { id: 'makhana', name: 'Roasted Makhana (1 bowl)', category: 'Snacks & Drinks', veg: true, kcal: 110, protein: 3, carbs: 20, fat: 2, ingredients: [{n:'Makhana (Fox Nuts)', g:'Grains, Dals & Spices'}] },
-      { id: 'boiled_peanuts', name: 'Boiled Peanuts (1 cup)', category: 'Snacks & Drinks', veg: true, kcal: 210, protein: 9, carbs: 14, fat: 14, ingredients: [{n:'Raw Peanuts', g:'Grains, Dals & Spices'}] },
-      { id: 'dry_fruits', name: 'Soaked Almonds & Dry Fruits', category: 'Snacks & Drinks', veg: true, kcal: 140, protein: 4, carbs: 8, fat: 11, ingredients: [{n:'Almonds & Walnuts', g:'Grains, Dals & Spices'}], prepNote: 'Soak almonds & walnuts overnight' },
-      { id: 'murmura_chaat', name: 'Murmura / Puffed Rice Chaat', category: 'Snacks & Drinks', veg: true, kcal: 150, protein: 4, carbs: 28, fat: 3, ingredients: [{n:'Puffed Rice (Murmura)', g:'Grains, Dals & Spices'}, {n:'Onions & Tomatoes', g:'Produce (Fruits & Veggies)'}] },
-      { id: 'sundal', name: 'Chickpea / Chana Sundal (1 bowl)', category: 'Snacks & Drinks', veg: true, kcal: 175, protein: 9, carbs: 26, fat: 4, ingredients: [{n:'Kala Chana / Chickpeas', g:'Grains, Dals & Spices'}], prepNote: 'Soak chickpeas overnight for Sundal' }
+      // Snacks & Drinks (10)
+      { id: 'filter_coffee', name: 'Filter Coffee', category: 'Snacks & Drinks', veg: true, kcal: 90, protein: 3, carbs: 11, fat: 3.5, ingredients: [{n:'Filter Coffee Powder', g:'Pantry/Spices'}, {n:'Milk', g:'Dairy & Eggs'}] },
+      { id: 'tea', name: 'Ginger Masala Tea', category: 'Snacks & Drinks', veg: true, kcal: 85, protein: 2.5, carbs: 12, fat: 3, ingredients: [{n:'Tea Powder', g:'Pantry/Spices'}, {n:'Milk', g:'Dairy & Eggs'}] },
+      { id: 'buttermilk', name: 'Buttermilk / Majjiga', category: 'Snacks & Drinks', veg: true, kcal: 60, protein: 3, carbs: 5, fat: 3, ingredients: [{n:'Fresh Curd', g:'Dairy & Eggs'}] },
+      { id: 'roasted_peanuts', name: 'Roasted Peanuts (1 cup)', category: 'Snacks & Drinks', veg: true, kcal: 210, protein: 9, carbs: 14, fat: 14, ingredients: [{n:'Raw Peanuts', g:'Pantry/Spices'}] },
+      { id: 'makhana', name: 'Roasted Makhana (1 bowl)', category: 'Snacks & Drinks', veg: true, kcal: 110, protein: 3, carbs: 20, fat: 2, ingredients: [{n:'Makhana (Fox Nuts)', g:'Pantry/Spices'}] },
+      { id: 'badam_milk', name: 'Warm Badam Milk (1 glass)', category: 'Snacks & Drinks', veg: true, kcal: 160, protein: 6, carbs: 18, fat: 7, ingredients: [{n:'Milk', g:'Dairy & Eggs'}, {n:'Almonds', g:'Pantry/Spices'}], prepNote: 'Soak almonds for Badam Milk' },
+      { id: 'coconut_water', name: 'Tender Coconut Water', category: 'Snacks & Drinks', veg: true, kcal: 45, protein: 1.5, carbs: 9, fat: 0.2, ingredients: [{n:'Tender Coconut', g:'Fruits'}] },
+      { id: 'ragi_malt', name: 'Ragi Malt / Java (1 glass)', category: 'Snacks & Drinks', veg: true, kcal: 120, protein: 4, carbs: 24, fat: 1, ingredients: [{n:'Ragi Flour', g:'Grains & Dals'}] },
+      { id: 'sundal', name: 'Chana Sundal (1 bowl)', category: 'Snacks & Drinks', veg: true, kcal: 175, protein: 9, carbs: 26, fat: 4, ingredients: [{n:'Kala Chana / Chickpeas', g:'Grains & Dals'}], prepNote: 'Soak chickpeas overnight for Sundal' },
+      { id: 'murmura', name: 'Murmura Chaat (1 bowl)', category: 'Snacks & Drinks', veg: true, kcal: 150, protein: 4, carbs: 28, fat: 3, ingredients: [{n:'Puffed Rice', g:'Grains & Dals'}, {n:'Onions & Tomatoes', g:'Vegetables'}] }
     ];
 
     // ==================== 52-WEEK CALENDAR ENGINE ====================
     const yearWeeksCache = {};
-
     function getWeeksForYear(year) {
       if (yearWeeksCache[year]) return yearWeeksCache[year];
       const weeks = [];
-      // Find first Monday on or before Jan 4 (ISO week 1 convention)
       const jan4 = new Date(year, 0, 4);
-      const dayOfWeek = (jan4.getDay() + 6) % 7; // Mon=0..Sun=6
+      const dayOfWeek = (jan4.getDay() + 6) % 7;
       let current = new Date(jan4);
       current.setDate(jan4.getDate() - dayOfWeek);
 
@@ -778,8 +865,6 @@
         const start = new Date(current);
         const end = new Date(current);
         end.setDate(start.getDate() + 6);
-
-        // Stop if Thursday of this week is in next year
         const thursday = new Date(start);
         thursday.setDate(start.getDate() + 3);
         if (w > 52 && thursday.getFullYear() > year) break;
@@ -794,20 +879,17 @@
             iso: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`
           });
         }
-
-        const weekNumStr = String(w).padStart(2, '0');
+        const ww = String(w).padStart(2, '0');
         weeks.push({
-          weekKey: `${year}-W${weekNumStr}`,
+          weekKey: `week_${year}_${ww}`,
+          groceryKey: `grocery_${year}_${ww}`,
+          displayCode: `${year}-W${ww}`,
           year,
           weekNum: w,
           monthIndex: thursday.getMonth(),
-          startDate: start,
-          endDate: end,
-          rangeText: `${MONTHS_SHORT[start.getMonth()]} ${start.getDate()} – ${MONTHS_SHORT[end.getMonth()]} ${end.getDate()}`,
-          label: `Week ${weekNumStr} (${MONTHS_SHORT[start.getMonth()]} ${start.getDate()} – ${MONTHS_SHORT[end.getMonth()]} ${end.getDate()})`,
+          label: `Week ${ww} (${MONTHS_SHORT[start.getMonth()]} ${start.getDate()} – ${MONTHS_SHORT[end.getMonth()]} ${end.getDate()})`,
           dates
         });
-
         current.setDate(current.getDate() + 7);
       }
       yearWeeksCache[year] = weeks;
@@ -815,66 +897,417 @@
     }
 
     function getWeekInfo(weekKey) {
-      const [yStr] = weekKey.split('-W');
-      const weeks = getWeeksForYear(Number(yStr));
+      const parts = weekKey.split('_'); // week_2026_52
+      const yr = Number(parts[1]) || 2026;
+      const weeks = getWeeksForYear(yr);
       return weeks.find(w => w.weekKey === weekKey) || weeks[0];
     }
 
-    // ==================== STATE ====================
-    let state = {
-      members: [
-        { id: 'm1', name: 'Sujith', targetKcal: 2100, color: '#065F46' },
-        { id: 'm2', name: 'Prathima', targetKcal: 1800, color: '#C2410C' },
-        { id: 'm3', name: 'Bhanvi', targetKcal: 1400, color: '#D97706' }
-      ],
-      customFoods: [],
-      weeks: {},
-      groceryChecked: {},
-      extraGroceries: {}
-    };
+    // ==================== PARTITIONED LOCAL STORAGE + SYNC ENGINE ====================
+    let syncConfig = { url: '', pin: '', deviceName: '' };
+    let keyTimestamps = {}; // { [syncKey]: number }
+    let dirtyKeys = [];     // string[]
+    let syncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'error'
+    let lastSyncedAt = 0;
+    let lastSyncError = '';
+    let pushDebounceTimer = null;
+    let syncPollTimer = null;
+    let statusTickTimer = null;
 
+    // UI State
     let activeTab = 'planner';
     let selectedYear = 2026;
-    let selectedWeekKey = '2026-W52'; // Current week (Dec 21 – Dec 27, 2026)
-    let selectedDayIdx = 0; // 0=Monday .. 6=Sunday
+    let selectedWeekKey = 'week_2026_52'; // Week 52 of 2026 (Dec 21–27, 2026)
+    let selectedDayIdx = 6; // Sunday Dec 27
     let selectedMemberFilter = 'all';
-    let dashboardScope = 'week'; // 'week' | 'month' | 'year'
-
-    // Modal contexts
+    let dashboardScope = 'week';
     let addModalCtx = { dayIdx: 0, slot: 'breakfast', cat: 'All', foodId: 'idli', portion: 1, memberIds: [] };
     let swapModalCtx = { mealId: null, mode: 'library', actualFoodId: null, actualPortion: 1 };
-
-    // Chart.js instances
     let charts = { calories: null, reasons: null, groups: null, macros: null };
+
+    // UTF-8 Safe Base64 Helpers
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function base64ToUtf8(b64) {
+      const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+      const bin = atob(norm + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadSyncMeta() {
+      try { syncConfig = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY)) || { url: '', pin: '', deviceName: '' }; } catch { syncConfig = { url: '', pin: '', deviceName: '' }; }
+      try { keyTimestamps = JSON.parse(localStorage.getItem(KEY_TS_MAP_KEY)) || {}; } catch { keyTimestamps = {}; }
+      try { dirtyKeys = JSON.parse(localStorage.getItem(DIRTY_KEYS_KEY)) || []; } catch { dirtyKeys = []; }
+    }
+    function saveSyncMeta() {
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      localStorage.setItem(KEY_TS_MAP_KEY, JSON.stringify(keyTimestamps));
+      localStorage.setItem(DIRTY_KEYS_KEY, JSON.stringify(dirtyKeys));
+    }
+
+    function readKeyRaw(key) { return localStorage.getItem(KEY_PREFIX + key); }
+    function readKeyJSON(key, fallback) {
+      const raw = readKeyRaw(key);
+      if (!raw) return fallback;
+      try { return JSON.parse(raw); } catch { return fallback; }
+    }
+
+    function writeKeyJSON(key, value, { fromRemote = false, remoteUpdatedAt = 0 } = {}) {
+      const jsonStr = JSON.stringify(value);
+      localStorage.setItem(KEY_PREFIX + key, jsonStr);
+      if (fromRemote) {
+        keyTimestamps[key] = remoteUpdatedAt || Date.now();
+        dirtyKeys = dirtyKeys.filter(k => k !== key);
+        saveSyncMeta();
+      } else {
+        const now = Date.now();
+        keyTimestamps[key] = now;
+        if (!dirtyKeys.includes(key)) dirtyKeys.push(key);
+        // Update meta key
+        if (key !== 'meta') {
+          const metaObj = { lastEditedBy: getEditorName(), schemaVersion: 1 };
+          localStorage.setItem(KEY_PREFIX + 'meta', JSON.stringify(metaObj));
+          keyTimestamps['meta'] = now;
+          if (!dirtyKeys.includes('meta')) dirtyKeys.push('meta');
+        }
+        saveSyncMeta();
+        schedulePush();
+      }
+    }
+
+    function listAllLocalSyncKeys() {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(KEY_PREFIX)) {
+          keys.push(k.slice(KEY_PREFIX.length));
+        }
+      }
+      return keys;
+    }
+
+    function getEditorName() {
+      return (syncConfig.deviceName || '').trim() || 'This Device';
+    }
+
+    function isSyncConfigured() {
+      return Boolean(syncConfig.url && syncConfig.url.trim().startsWith('https://') && syncConfig.pin && syncConfig.pin.trim());
+    }
+
+    // Convenient Domain Getters
+    function getFamily() {
+      return readKeyJSON('family', [
+        { id: 'm1', name: 'Sujith', targetKcal: 2100, emoji: '👨', color: '#065F46' },
+        { id: 'm2', name: 'Prathima', targetKcal: 1800, emoji: '👩', color: '#C2410C' },
+        { id: 'm3', name: 'Bhanvi', targetKcal: 1400, emoji: '👧', color: '#D97706' }
+      ]);
+    }
+    function getCustomDishes() { return readKeyJSON('custom_dishes', []); }
+    function getAllFoods() { return [...DEFAULT_FOODS, ...getCustomDishes()]; }
+    function getFoodById(id) { return getAllFoods().find(f => f.id === id) || DEFAULT_FOODS[0]; }
+    function getWeekData(weekKey) { return readKeyJSON(weekKey, { isLocked: false, meals: [] }); }
+    function getGroceryKeyForWeek(weekKey) { return weekKey.replace('week_', 'grocery_'); }
+    function getGroceryData(weekKey) { return readKeyJSON(getGroceryKeyForWeek(weekKey), { checked: [], extras: [] }); }
+
+    // ==================== CLOUD SYNC API (EXACT CONTRACT) ====================
+    function updateSyncPillUI() {
+      const pill = document.getElementById('sync-status-pill');
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      const banner = document.getElementById('sync-modal-banner');
+      const bannerTxt = document.getElementById('sync-modal-banner-text');
+      const shareCard = document.getElementById('sync-share-card');
+
+      if (shareCard) shareCard.classList.toggle('hidden', !isSyncConfigured());
+
+      if (!isSyncConfigured()) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition cursor-pointer bg-slate-100 text-slate-700 border-slate-300';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        txt.textContent = 'Local Only';
+        if (banner) {
+          banner.className = 'p-3 rounded-xl text-xs border flex items-start gap-2.5 bg-slate-50 border-slate-200 text-slate-700';
+          bannerTxt.textContent = 'Local Only mode. Enter your Google Script Web App URL & Family PIN to sync across phones.';
+        }
+        return;
+      }
+
+      if (syncStatus === 'syncing') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-300 animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'Syncing…';
+      } else if (syncStatus === 'error') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition cursor-pointer bg-rose-50 text-rose-800 border-rose-300';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        txt.textContent = 'Sync Error';
+        if (banner) {
+          banner.className = 'p-3 rounded-xl text-xs border flex items-start gap-2.5 bg-rose-50 border-rose-200 text-rose-800';
+          bannerTxt.textContent = lastSyncError || 'Sync failed. Check your Web App URL and Family Secret PIN.';
+        }
+      } else {
+        const secs = lastSyncedAt ? Math.max(0, Math.floor((Date.now() - lastSyncedAt) / 1000)) : 0;
+        const ago = secs < 60 ? `${secs}s ago` : `${Math.floor(secs / 60)}m ago`;
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-900 border-emerald-300';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = lastSyncedAt ? `Synced • ${ago}` : 'Connected';
+        if (banner) {
+          banner.className = 'p-3 rounded-xl text-xs border flex items-start gap-2.5 bg-emerald-50 border-emerald-200 text-emerald-900';
+          bannerTxt.textContent = `Connected as "${getEditorName()}". Changes auto-sync every 25s and when you edit any meal.`;
+        }
+      }
+    }
+
+    function schedulePush() {
+      if (!isSyncConfigured()) return;
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => { pushDirtyKeys(); }, 1200);
+    }
+
+    async function pushDirtyKeys(keysOverride = null) {
+      if (!isSyncConfigured()) return;
+      const toPush = keysOverride ? [...keysOverride] : [...dirtyKeys];
+      if (!toPush.length) return;
+
+      const updates = toPush.map(key => ({
+        key,
+        data: readKeyRaw(key) || '{}',
+        updatedAt: keyTimestamps[key] || Date.now()
+      }));
+
+      syncStatus = 'syncing';
+      updateSyncPillUI();
+
+      try {
+        const res = await fetch(syncConfig.url.trim(), {
+          method: 'POST',
+          credentials: 'omit',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ pin: syncConfig.pin.trim(), action: 'push', updates })
+        });
+        const json = await res.json();
+        if (!json || json.ok === false) {
+          throw new Error((json && json.error) || 'Push rejected by Google Sheet.');
+        }
+        dirtyKeys = dirtyKeys.filter(k => !toPush.includes(k));
+        saveSyncMeta();
+        syncStatus = 'synced';
+        lastSyncedAt = Date.now();
+        lastSyncError = '';
+      } catch (err) {
+        syncStatus = 'error';
+        lastSyncError = err.message || 'Network error while pushing changes.';
+        showToast('Sync push error: ' + lastSyncError);
+      }
+      updateSyncPillUI();
+    }
+
+    async function pullFromCloud({ silent = false } = {}) {
+      if (!isSyncConfigured()) return;
+      syncStatus = 'syncing';
+      updateSyncPillUI();
+
+      try {
+        const pullUrl = `${syncConfig.url.trim()}?pin=${encodeURIComponent(syncConfig.pin.trim())}&action=pull&_t=${Date.now()}`;
+        const res = await fetch(pullUrl, { method: 'GET', credentials: 'omit', redirect: 'follow' });
+        const json = await res.json();
+        if (!json || json.ok === false) {
+          throw new Error((json && json.error) || 'Wrong PIN or invalid Web App response.');
+        }
+
+        const remoteRows = json.rows || {};
+        let updatedFromRemoteCount = 0;
+        const newerLocalKeys = [];
+
+        // Compare remote rows against local
+        Object.entries(remoteRows).forEach(([key, row]) => {
+          const remoteTs = Number(row.updatedAt) || 0;
+          const localTs = Number(keyTimestamps[key]) || 0;
+          if (remoteTs > localTs && row.data) {
+            try {
+              const parsed = JSON.parse(row.data);
+              writeKeyJSON(key, parsed, { fromRemote: true, remoteUpdatedAt: remoteTs });
+              updatedFromRemoteCount++;
+            } catch (e) {
+              console.warn('Could not parse remote row:', key);
+            }
+          } else if (localTs > remoteTs) {
+            newerLocalKeys.push(key);
+          }
+        });
+
+        // Push any local-only keys that are missing on remote
+        listAllLocalSyncKeys().forEach(localKey => {
+          if (!remoteRows[localKey] && !newerLocalKeys.includes(localKey)) {
+            newerLocalKeys.push(localKey);
+          }
+        });
+
+        syncStatus = 'synced';
+        lastSyncedAt = Date.now();
+        lastSyncError = '';
+
+        if (updatedFromRemoteCount > 0) {
+          renderAll();
+          if (!silent) showToast('Updated from family sync!');
+          else showToast(`Synced ${updatedFromRemoteCount} update${updatedFromRemoteCount > 1 ? 's' : ''} from family`);
+        }
+
+        if (newerLocalKeys.length > 0 && dirtyKeys.length > 0) {
+          await pushDirtyKeys(newerLocalKeys.filter(k => dirtyKeys.includes(k)));
+        }
+      } catch (err) {
+        syncStatus = 'error';
+        lastSyncError = err.message || 'Could not reach Google Sheet.';
+        if (!silent) showToast('Sync Error: ' + lastSyncError);
+      }
+      updateSyncPillUI();
+    }
+
+    function startSyncLoops() {
+      clearInterval(syncPollTimer);
+      clearInterval(statusTickTimer);
+      if (isSyncConfigured()) {
+        syncPollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') pullFromCloud({ silent: true });
+        }, 25000);
+      }
+      statusTickTimer = setInterval(() => {
+        if (isSyncConfigured() && syncStatus === 'synced') updateSyncPillUI();
+      }, 5000);
+    }
+
+    // ==================== AUTO-CONNECT FROM #sync= URL HASH ====================
+    function checkSyncHashOnLoad() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#sync=')) return false;
+      const encoded = hash.slice(6);
+      try {
+        const decoded = JSON.parse(base64ToUtf8(encoded));
+        if (decoded && decoded.url && decoded.pin) {
+          syncConfig.url = String(decoded.url).trim();
+          syncConfig.pin = String(decoded.pin).trim();
+          saveSyncMeta();
+          // Immediately clear sensitive hash from URL bar
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          showToast('Connected to Family Sync! Loading latest menu…');
+          return true;
+        }
+      } catch (e) {
+        console.warn('Invalid #sync= hash ignored.');
+      }
+      return false;
+    }
+
+    // ==================== SEED FIRST-TIME LOCAL DEMO DATA ====================
+    function buildBalancedWeekMeals(variant = 0) {
+      const allIds = getFamily().map(m => m.id);
+      const editor = getEditorName();
+      const m = (dayIdx, slot, foodId, portion = 1, status = 'planned', extra = {}) => ({
+        id: uid(), dayIdx, slot, foodId, portion, memberIds: [...allIds], status, editedBy: editor, ...extra
+      });
+
+      const base = [
+        m(0, 'breakfast', 'idli', 1, 'followed'),
+        m(0, 'lunch', 'steamed_rice', 1, 'followed'),
+        m(0, 'lunch', 'tomato_pappu', 1, 'followed'),
+        m(0, 'lunch', 'bendakaya_fry', 1, 'followed'),
+        m(0, 'snack', 'banana', 1, 'followed'),
+        m(0, 'dinner', 'dal_phulka', 1, 'followed'),
+        m(1, 'breakfast', 'ragi_dosa', 1, 'followed'),
+        m(1, 'lunch', 'sambar', 1, 'followed'),
+        m(1, 'lunch', 'steamed_rice', 1, 'followed'),
+        m(1, 'lunch', 'cabbage_poriyal', 1, 'followed'),
+        m(1, 'snack', 'apple', 1, 'followed'),
+        m(1, 'dinner', 'chapati', 1, 'followed'),
+        m(2, 'breakfast', 'pesarattu', 1, 'followed'),
+        m(2, 'lunch', 'steamed_rice', 1, 'followed'),
+        m(2, 'lunch', 'gutti_vankaya', 1, 'followed'),
+        m(2, 'lunch', 'cucumber_salad', 1, 'followed'),
+        m(2, 'snack', 'sprouts', 1, 'followed'),
+        m(2, 'dinner', 'chicken_curry', 1, 'followed'),
+        m(2, 'dinner', 'steamed_rice', 1, 'followed'),
+        m(3, 'breakfast', 'ven_pongal', 1, 'followed'),
+        m(3, 'lunch', 'pulihora', 1, 'followed'),
+        m(3, 'lunch', 'beetroot_poriyal', 1, 'followed'),
+        m(3, 'snack', 'papaya', 1, 'followed'),
+        m(3, 'dinner', 'uttapam', 1, 'followed'),
+        m(4, 'breakfast', 'plain_dosa', 1, 'followed'),
+        m(4, 'lunch', 'rasam', 1, 'followed'),
+        m(4, 'lunch', 'aloo_fry', 1, 'followed'),
+        m(4, 'snack', 'roasted_peanuts', 1, 'followed'),
+        m(4, 'dinner', 'curd_rice', 1, 'followed'),
+        m(5, 'breakfast', 'masala_dosa', 1, 'followed'),
+        m(5, 'lunch', 'veg_pulao', 1, 'followed'),
+        m(5, 'lunch', 'kosambari', 1, 'followed'),
+        m(5, 'snack', 'pomegranate', 1, 'followed'),
+        m(5, 'dinner', 'fish_pulusu', 1, 'followed'),
+        m(6, 'breakfast', 'poori', 1, 'followed'),
+        m(6, 'lunch', 'chicken_biryani', 1, 'followed'),
+        m(6, 'lunch', 'cucumber_salad', 1, 'followed'),
+        m(6, 'snack', 'watermelon', 1, 'followed'),
+        m(6, 'dinner', 'curd_rice', 1, 'followed'),
+        m(6, 'dinner', 'boiled_eggs', 1, 'followed')
+      ];
+
+      if (variant === 52) {
+        // 3 realistic logged post-plan swaps so charts & audit log look alive immediately
+        base[5].status = 'changed';
+        base[5].customActualName = 'Restaurant Chicken Biryani';
+        base[5].customActualKcal = 630;
+        base[5].reason = 'Dining Out/Ordered';
+        base[5].note = 'Late evening call, ordered dinner';
+        base[5].editedBy = 'Sujith';
+
+        base[16].status = 'changed';
+        base[16].actualFoodId = 'garelu';
+        base[16].actualPortion = 1;
+        base[16].reason = 'Craving';
+        base[16].note = 'Rainy evening craving for hot Garelu';
+        base[16].editedBy = 'Prathima';
+
+        base[28].status = 'changed';
+        base[28].actualFoodId = 'poha';
+        base[28].actualPortion = 1;
+        base[28].reason = 'Time Crunch';
+        base[28].note = 'Quick dinner before travel';
+        base[28].editedBy = 'Sujith';
+      }
+      return base;
+    }
+
+    function seedFirstTimeLocalIfNeeded(connectedFromHash) {
+      if (connectedFromHash) return; // Never overwrite synced cloud data!
+      if (localStorage.getItem(INITIALIZED_KEY)) return;
+      if (listAllLocalSyncKeys().length > 0) return;
+
+      const family = [
+        { id: 'm1', name: 'Sujith', targetKcal: 2100, emoji: '👨', color: '#065F46' },
+        { id: 'm2', name: 'Prathima', targetKcal: 1800, emoji: '👩', color: '#C2410C' },
+        { id: 'm3', name: 'Bhanvi', targetKcal: 1400, emoji: '👧', color: '#D97706' }
+      ];
+      localStorage.setItem(KEY_PREFIX + 'family', JSON.stringify(family));
+      localStorage.setItem(KEY_PREFIX + 'custom_dishes', JSON.stringify([]));
+      localStorage.setItem(KEY_PREFIX + 'week_2026_52', JSON.stringify({ isLocked: true, meals: buildBalancedWeekMeals(52) }));
+      localStorage.setItem(KEY_PREFIX + 'meta', JSON.stringify({ lastEditedBy: 'Sujith', schemaVersion: 1 }));
+      localStorage.setItem(INITIALIZED_KEY, '1');
+    }
 
     // ==================== HELPERS ====================
     function uid() { return 'id_' + Math.random().toString(36).slice(2, 9); }
-    function getAllFoods() { return [...DEFAULT_FOODS, ...state.customFoods]; }
-    function getFoodById(id) { return getAllFoods().find(f => f.id === id) || DEFAULT_FOODS[0]; }
-
-    function ensureWeek(weekKey) {
-      if (!state.weeks[weekKey]) {
-        state.weeks[weekKey] = { isLocked: false, meals: [] };
-      }
-      return state.weeks[weekKey];
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('LocalStorage save failed:', e);
-      }
-    }
-
     function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2500);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
-
     function copyTextToClipboard(text, msg) {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -886,15 +1319,11 @@
         document.execCommand('copy');
         showToast(msg);
       } catch (e) {
-        showToast('Could not copy automatically.');
+        showToast('Copy failed — please copy manually.');
       }
       document.body.removeChild(ta);
     }
-
-    function getMealPlannedKcal(meal) {
-      return Math.round(getFoodById(meal.foodId).kcal * (meal.portion || 1));
-    }
-
+    function getMealPlannedKcal(meal) { return Math.round(getFoodById(meal.foodId).kcal * (meal.portion || 1)); }
     function getMealActualKcal(meal) {
       if (meal.status === 'changed') {
         if (meal.customActualName) return Number(meal.customActualKcal) || 0;
@@ -902,7 +1331,6 @@
       }
       return getMealPlannedKcal(meal);
     }
-
     function getMealActualName(meal) {
       if (meal.status === 'changed') {
         if (meal.customActualName) return meal.customActualName;
@@ -910,167 +1338,51 @@
       }
       return getFoodById(meal.foodId).name;
     }
-
     function getTargetKcalForFilter() {
+      const family = getFamily();
       if (selectedMemberFilter === 'all') {
-        if (!state.members.length) return 1800;
-        return Math.round(state.members.reduce((s, m) => s + Number(m.targetKcal || 0), 0) / state.members.length);
+        if (!family.length) return 1800;
+        return Math.round(family.reduce((s, m) => s + Number(m.targetKcal || 0), 0) / family.length);
       }
-      const mem = state.members.find(m => m.id === selectedMemberFilter);
+      const mem = family.find(m => m.id === selectedMemberFilter);
       return mem ? Number(mem.targetKcal) : 1800;
     }
 
-    // ==================== SEED REALISTIC MULTI-WEEK DATA ====================
-    function buildBalancedWeekMeals(variant = 0) {
-      const allIds = state.members.map(m => m.id);
-      const m = (dayIdx, slot, foodId, portion = 1, status = 'planned', extra = {}) => ({
-        id: uid(), dayIdx, slot, foodId, portion, memberIds: [...allIds], status, ...extra
-      });
-
-      const base = [
-        // Mon
-        m(0, 'breakfast', 'idli', 1, 'followed'),
-        m(0, 'lunch', 'steamed_rice', 1, 'followed'),
-        m(0, 'lunch', 'tomato_pappu', 1, 'followed'),
-        m(0, 'lunch', 'bendakaya_fry', 1, 'followed'),
-        m(0, 'snack', 'banana', 1, 'followed'),
-        m(0, 'dinner', 'dal_phulka', 1, 'followed'),
-        // Tue
-        m(1, 'breakfast', 'ragi_dosa', 1, 'followed'),
-        m(1, 'lunch', 'sambar_rice', 1, 'followed'),
-        m(1, 'lunch', 'cabbage_poriyal', 1, 'followed'),
-        m(1, 'snack', 'apple', 1, 'followed'),
-        m(1, 'dinner', 'chapati_paneer', 1, 'followed'),
-        // Wed
-        m(2, 'breakfast', 'pesarattu', 1, 'followed'),
-        m(2, 'lunch', 'steamed_rice', 1, 'followed'),
-        m(2, 'lunch', 'gutti_vankaya', 1, 'followed'),
-        m(2, 'lunch', 'cucumber_salad', 1, 'followed'),
-        m(2, 'snack', 'sprouts_chaat', 1, 'followed'),
-        m(2, 'dinner', 'andhra_chicken', 1, 'followed'),
-        m(2, 'dinner', 'steamed_rice', 1, 'followed'),
-        // Thu
-        m(3, 'breakfast', 'ven_pongal', 1, 'followed'),
-        m(3, 'lunch', 'pulihora', 1, 'followed'),
-        m(3, 'lunch', 'beetroot_poriyal', 1, 'followed'),
-        m(3, 'snack', 'papaya', 1, 'followed'),
-        m(3, 'dinner', 'uttapam', 1, 'followed'),
-        // Fri
-        m(4, 'breakfast', 'millet_idli', 1, 'followed'),
-        m(4, 'lunch', 'rasam_rice', 1, 'followed'),
-        m(4, 'lunch', 'aloo_fry', 1, 'followed'),
-        m(4, 'snack', 'boiled_peanuts', 1, 'followed'),
-        m(4, 'dinner', 'curd_rice', 1, 'followed'),
-        // Sat
-        m(5, 'breakfast', 'masala_dosa', 1, 'followed'),
-        m(5, 'lunch', 'veg_pulao', 1, 'followed'),
-        m(5, 'lunch', 'kosambari', 1, 'followed'),
-        m(5, 'snack', 'pomegranate', 1, 'followed'),
-        m(5, 'dinner', 'fish_pulusu', 1, 'followed'),
-        // Sun
-        m(6, 'breakfast', 'poori_aloo', 1, 'followed'),
-        m(6, 'lunch', 'hyd_biryani', 1, 'followed'),
-        m(6, 'lunch', 'cucumber_salad', 1, 'followed'),
-        m(6, 'snack', 'watermelon', 1, 'followed'),
-        m(6, 'dinner', 'curd_rice', 1, 'followed'),
-        m(6, 'dinner', 'boiled_eggs', 1, 'followed')
-      ];
-
-      // Add realistic post-plan changes depending on variant
-      if (variant === 52) {
-        // Week 52: 2 changes
-        base[5].status = 'changed';
-        base[5].customActualName = 'Swiggy Paradise Chicken Biryani';
-        base[5].customActualKcal = 760;
-        base[5].reason = 'Ordered Outside (Swiggy/Zomato)';
-        base[5].note = 'Late evening office call, ordered dinner';
-
-        base[14].status = 'changed';
-        base[14].actualFoodId = 'punugulu';
-        base[14].actualPortion = 1;
-        base[14].reason = 'Craving / Mood Change';
-        base[14].note = 'Cool evening craving for hot Punugulu & Chai';
-      } else if (variant === 51) {
-        // Week 51: 2 changes
-        base[6].status = 'changed';
-        base[6].actualFoodId = 'poha';
-        base[6].actualPortion = 1;
-        base[6].reason = 'Short on Time';
-        base[6].note = 'Ragi batter was not ready in the morning';
-
-        base[26].status = 'changed';
-        base[26].customActualName = 'Restaurant Masala Dosa & Filter Coffee';
-        base[26].customActualKcal = 520;
-        base[26].reason = 'Guests / Family Outing';
-        base[26].note = 'Went out with cousins for Friday dinner';
-      } else if (variant === 50) {
-        // Week 50: 1 change
-        base[10].status = 'changed';
-        base[10].actualFoodId = 'curd_rice';
-        base[10].actualPortion = 1;
-        base[10].reason = 'Health / Light Meal';
-        base[10].note = 'Wanted a light dinner after heavy lunch';
-      }
-      return base;
-    }
-
-    function loadOrSeedState() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          state = JSON.parse(saved);
-          return;
-        } catch (e) {
-          console.warn('Corrupt localStorage, reseeding...');
-        }
-      }
-      // Seed 3 weeks in Dec 2026 so Week, Month, and Full Year dashboards look alive immediately
-      state.weeks['2026-W50'] = { isLocked: true, meals: buildBalancedWeekMeals(50) };
-      state.weeks['2026-W51'] = { isLocked: true, meals: buildBalancedWeekMeals(51) };
-      state.weeks['2026-W52'] = { isLocked: true, meals: buildBalancedWeekMeals(52) };
-      saveState();
-    }
-
-    // ==================== FULL-YEAR DROPDOWN NAVIGATION ====================
+    // ==================== RENDER: HEADER NAVIGATOR ====================
     function renderYearMonthWeekBar() {
       document.getElementById('select-year').value = String(selectedYear);
       const weeks = getWeeksForYear(selectedYear);
-      const currentInfo = getWeekInfo(selectedWeekKey);
-      document.getElementById('select-month').value = String(currentInfo.monthIndex);
+      const curInfo = getWeekInfo(selectedWeekKey);
+      document.getElementById('select-month').value = String(curInfo.monthIndex);
 
-      const weekSelect = document.getElementById('select-week');
-      weekSelect.innerHTML = weeks.map(w => {
-        const wkData = state.weeks[w.weekKey];
-        const count = wkData ? wkData.meals.length : 0;
-        const changes = wkData ? wkData.meals.filter(m => m.status === 'changed').length : 0;
+      const wkSelect = document.getElementById('select-week');
+      wkSelect.innerHTML = weeks.map(w => {
+        const wk = getWeekData(w.weekKey);
+        const count = wk.meals.length;
+        const swaps = wk.meals.filter(m => m.status === 'changed').length;
         let badge = '';
-        if (changes > 0) badge = ` • ⇄${changes}`;
-        else if (count > 0) badge = ` • ●${count}`;
+        if (count > 0) badge += ` • ●${count}`;
+        if (swaps > 0) badge += ` ⇄${swaps}`;
         return `<option value="${w.weekKey}" ${w.weekKey === selectedWeekKey ? 'selected' : ''}>${w.label}${badge}</option>`;
       }).join('');
     }
 
     window.onYearChange = function(yr) {
       selectedYear = Number(yr);
-      const weeks = getWeeksForYear(selectedYear);
-      selectedWeekKey = weeks[0].weekKey;
+      selectedWeekKey = getWeeksForYear(selectedYear)[0].weekKey;
       renderAll();
     };
-
     window.onMonthChange = function(mIdx) {
-      const targetMonth = Number(mIdx);
       const weeks = getWeeksForYear(selectedYear);
-      const match = weeks.find(w => w.monthIndex === targetMonth) || weeks[0];
+      const match = weeks.find(w => w.monthIndex === Number(mIdx)) || weeks[0];
       selectedWeekKey = match.weekKey;
       renderAll();
     };
-
     window.onWeekChange = function(wkKey) {
       selectedWeekKey = wkKey;
-      selectedYear = Number(wkKey.split('-W')[0]);
+      selectedYear = Number(wkKey.split('_')[1]);
       renderAll();
     };
-
     window.stepWeek = function(delta) {
       const weeks = getWeeksForYear(selectedYear);
       const idx = weeks.findIndex(w => w.weekKey === selectedWeekKey);
@@ -1081,39 +1393,37 @@
         selectedWeekKey = getWeeksForYear(selectedYear)[0].weekKey;
       } else if (delta < 0 && selectedYear > 2026) {
         selectedYear--;
-        const prevWks = getWeeksForYear(selectedYear);
-        selectedWeekKey = prevWks[prevWks.length - 1].weekKey;
+        const pw = getWeeksForYear(selectedYear);
+        selectedWeekKey = pw[pw.length - 1].weekKey;
       }
       renderAll();
     };
-
     window.jumpToCurrentWeek = function() {
       selectedYear = 2026;
-      selectedWeekKey = '2026-W52';
-      selectedDayIdx = 6; // Sunday Dec 27
+      selectedWeekKey = 'week_2026_52';
+      selectedDayIdx = 6;
       renderAll();
-      showToast('Jumped to This Week (Week 52, Dec 21–27, 2026)');
+      showToast('Jumped to Week 52 (Dec 21 – Dec 27, 2026)');
     };
 
-    // ==================== RENDER: MEMBER FILTER ====================
     function renderMemberFilter() {
-      const bar = document.getElementById('member-filter-bar');
-      bar.innerHTML = [
+      const family = getFamily();
+      document.getElementById('member-filter-bar').innerHTML = [
         `<button onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-full text-xs font-semibold transition shrink-0 ${selectedMemberFilter === 'all' ? 'bg-emerald-800 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">All Family</button>`,
-        ...state.members.map(m => `
+        ...family.map(m => `
           <button onclick="setMemberFilter('${m.id}')" class="px-2.5 py-1 rounded-full text-xs font-semibold transition shrink-0 ${selectedMemberFilter === m.id ? 'bg-emerald-800 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">
-            ${m.name} <span class="opacity-75 text-[10px]">(${m.targetKcal})</span>
+            ${m.emoji || ''} ${m.name} <span class="opacity-75 text-[10px]">(${m.targetKcal})</span>
           </button>
         `)
       ].join('');
     }
 
-    // ==================== RENDER: WEEKLY PLANNER ====================
+    // ==================== RENDER: PLANNER ====================
     function renderPlanner() {
-      const wkData = ensureWeek(selectedWeekKey);
+      const wkData = getWeekData(selectedWeekKey);
       const wkInfo = getWeekInfo(selectedWeekKey);
+      const family = getFamily();
 
-      // Lock Button
       const lockBtn = document.getElementById('btn-lock-plan');
       if (wkData.isLocked) {
         lockBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-700 transition shadow-xs';
@@ -1123,26 +1433,23 @@
         lockBtn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i> Lock Week Plan`;
       }
 
-      // Filter meals for this week
       const weekMeals = wkData.meals.filter(m => selectedMemberFilter === 'all' || m.memberIds.includes(selectedMemberFilter));
 
-      // 7-Day Tabs with Exact Calendar Dates
       document.getElementById('day-tabs').innerHTML = wkInfo.dates.map((d, idx) => {
-        const dayMeals = weekMeals.filter(m => m.dayIdx === idx);
-        const changes = dayMeals.filter(m => m.status === 'changed').length;
+        const dm = weekMeals.filter(m => m.dayIdx === idx);
+        const swaps = dm.filter(m => m.status === 'changed').length;
         const active = idx === selectedDayIdx;
         return `
           <button onclick="selectDay(${idx})" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 flex flex-col items-start border min-w-[92px] ${active ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'}">
             <div class="flex items-center justify-between w-full gap-1">
               <span>${d.dayName.slice(0, 3)}</span>
-              ${changes > 0 ? `<span class="w-2 h-2 rounded-full ${active ? 'bg-amber-300' : 'bg-orange-500'}"></span>` : ''}
+              ${swaps > 0 ? `<span class="w-2 h-2 rounded-full ${active ? 'bg-amber-300' : 'bg-orange-500'}"></span>` : ''}
             </div>
             <span class="text-[11px] font-medium ${active ? 'text-emerald-200' : 'text-stone-400'}">${d.shortDate}</span>
           </button>
         `;
       }).join('');
 
-      // Day Calorie Banner
       const dayMeals = weekMeals.filter(m => m.dayIdx === selectedDayIdx);
       const plannedSum = dayMeals.reduce((s, m) => s + getMealPlannedKcal(m), 0);
       const actualSum = dayMeals.reduce((s, m) => s + getMealActualKcal(m), 0);
@@ -1150,22 +1457,17 @@
       const target = getTargetKcalForFilter();
 
       document.getElementById('day-calorie-banner').innerHTML = `
-        <div class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200">
-          <span class="text-stone-500">Planned:</span> <strong class="text-stone-800">${plannedSum} kcal</strong>
-        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200"><span class="text-stone-500">Planned:</span> <strong class="text-stone-800">${plannedSum} kcal</strong></div>
         <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200">
           <span class="text-emerald-700">Actual:</span> <strong class="text-emerald-900">${actualSum} kcal</strong>
           ${delta !== 0 ? `<span class="ml-1 font-bold ${delta > 0 ? 'text-rose-600' : 'text-emerald-600'}">(${delta > 0 ? '+' : ''}${delta})</span>` : ''}
         </div>
-        <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200">
-          <span class="text-amber-800">Target:</span> <strong class="text-amber-950">${target} kcal</strong>
-        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200"><span class="text-amber-800">Target:</span> <strong class="text-amber-950">${target} kcal</strong></div>
       `;
 
-      // 4 Meal Slots Grid
       document.getElementById('meal-slots-container').innerHTML = SLOTS.map(slot => {
-        const slotMeals = dayMeals.filter(m => m.slot === slot.id);
-        const slotKcal = slotMeals.reduce((s, m) => s + getMealActualKcal(m), 0);
+        const sm = dayMeals.filter(m => m.slot === slot.id);
+        const slotKcal = sm.reduce((s, m) => s + getMealActualKcal(m), 0);
         return `
           <div class="bg-white rounded-2xl border border-stone-200 shadow-sm flex flex-col overflow-hidden">
             <div class="px-4 py-3 bg-stone-50/80 border-b border-stone-100 flex items-center justify-between">
@@ -1181,29 +1483,21 @@
               </div>
             </div>
             <div class="p-3 space-y-2.5 flex-1">
-              ${slotMeals.length === 0 ? `
-                <div class="text-center py-6 text-xs text-stone-400">
-                  No dish planned for ${wkInfo.dates[selectedDayIdx].shortDate}. Click <strong>+</strong> to add.
-                </div>
-              ` : slotMeals.map(meal => renderMealCard(meal)).join('')}
+              ${sm.length === 0 ? `<div class="text-center py-6 text-xs text-stone-400">No dish planned for ${wkInfo.dates[selectedDayIdx].shortDate}. Tap <strong>+</strong> to add.</div>` : sm.map(meal => renderMealCard(meal, family)).join('')}
             </div>
           </div>
         `;
       }).join('');
-
-      lucide.createIcons();
     }
 
-    function renderMealCard(meal) {
+    function renderMealCard(meal, family) {
       const food = getFoodById(meal.foodId);
       const plannedKcal = getMealPlannedKcal(meal);
       const actualKcal = getMealActualKcal(meal);
       const isChanged = meal.status === 'changed';
       const isFollowed = meal.status === 'followed';
       const delta = actualKcal - plannedKcal;
-      const memberNames = meal.memberIds.length === state.members.length
-        ? 'Whole Family'
-        : meal.memberIds.map(id => state.members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
+      const memberNames = meal.memberIds.length === family.length ? 'Whole Family' : meal.memberIds.map(id => family.find(m => m.id === id)?.name).filter(Boolean).join(', ');
 
       return `
         <div class="p-3 rounded-xl border transition ${isChanged ? 'bg-orange-50/70 border-orange-300' : isFollowed ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-stone-200'}">
@@ -1215,7 +1509,6 @@
                 ${meal.portion !== 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">${meal.portion}x</span>` : ''}
                 ${isChanged ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-600 text-white">Swapped</span>` : ''}
               </div>
-
               ${isChanged ? `
                 <div class="mt-1.5 p-2 rounded-lg bg-white border border-orange-200 text-xs space-y-1">
                   <div class="font-bold text-orange-950 flex items-center gap-1">
@@ -1229,88 +1522,58 @@
                   ${meal.note ? `<p class="text-[11px] text-stone-500 italic">"${meal.note}"</p>` : ''}
                 </div>
               ` : ''}
-
-              <div class="mt-1.5 flex items-center gap-2 text-[11px] text-stone-500">
+              <div class="mt-1.5 flex items-center gap-2 text-[11px] text-stone-500 flex-wrap">
                 <span class="font-semibold text-stone-700">${actualKcal} kcal</span>
-                <span>•</span>
-                <span>${memberNames}</span>
+                <span>•</span><span>${memberNames}</span>
+                ${meal.editedBy ? `<span>• by ${meal.editedBy}</span>` : ''}
               </div>
             </div>
-
             <button onclick="deleteMeal('${meal.id}')" class="p-1 text-stone-400 hover:text-rose-600 rounded-lg" title="Remove">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-
           <div class="mt-2.5 pt-2 border-t border-stone-100 flex items-center gap-1.5">
             <button onclick="markMealFollowed('${meal.id}')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition ${isFollowed ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-              ${isFollowed ? 'Eaten ✓' : 'Mark Eaten'}
+              <i data-lucide="check" class="w-3.5 h-3.5"></i> ${isFollowed ? 'Eaten ✓' : 'Mark Eaten'}
             </button>
             <button onclick="openSwapModal('${meal.id}')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition ${isChanged ? 'bg-orange-600 text-white' : 'bg-orange-50 text-orange-900 hover:bg-orange-100'}">
-              <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-              ${isChanged ? 'Edit Swap ⇄' : 'Changed / Swap ⇄'}
+              <i data-lucide="repeat" class="w-3.5 h-3.5"></i> ${isChanged ? 'Edit Swap ⇄' : 'Changed / Swap ⇄'}
             </button>
           </div>
         </div>
       `;
     }
 
-    // ==================== RENDER: FULL-YEAR / MONTH / WEEK DASHBOARD ====================
-    window.setDashboardScope = function(scope) {
-      dashboardScope = scope;
-      renderDashboard();
-    };
-
-    function getMealsForDashboardScope() {
-      const currentInfo = getWeekInfo(selectedWeekKey);
-      const yearWeeks = getWeeksForYear(selectedYear);
-      let targetWeeks = [];
-
-      if (dashboardScope === 'week') {
-        targetWeeks = [currentInfo];
-      } else if (dashboardScope === 'month') {
-        targetWeeks = yearWeeks.filter(w => w.monthIndex === currentInfo.monthIndex);
-      } else {
-        targetWeeks = yearWeeks;
-      }
-
-      const items = [];
-      targetWeeks.forEach(w => {
-        const wkData = state.weeks[w.weekKey];
-        if (!wkData) return;
-        wkData.meals.forEach(m => {
-          if (selectedMemberFilter === 'all' || m.memberIds.includes(selectedMemberFilter)) {
-            items.push({ ...m, weekKey: w.weekKey, weekNum: w.weekNum, monthIndex: w.monthIndex, dateLabel: w.dates[m.dayIdx]?.shortDate || '' });
-          }
-        });
-      });
-      return { items, targetWeeks, currentInfo };
-    }
+    // ==================== RENDER: DASHBOARD ====================
+    window.setDashboardScope = function(scope) { dashboardScope = scope; renderDashboard(); };
 
     function renderDashboard() {
-      // Style scope buttons
       ['week', 'month', 'year'].forEach(s => {
-        const btn = document.getElementById(`scope-btn-${s}`);
-        btn.className = s === dashboardScope
+        document.getElementById(`scope-btn-${s}`).className = s === dashboardScope
           ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-800 text-white shadow-xs'
           : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-stone-600 hover:text-stone-900';
       });
 
-      const { items, targetWeeks, currentInfo } = getMealsForDashboardScope();
-      const titleEl = document.getElementById('dashboard-scope-title');
-      const subEl = document.getElementById('dashboard-scope-subtitle');
+      const currentInfo = getWeekInfo(selectedWeekKey);
+      const yearWeeks = getWeeksForYear(selectedYear);
+      const targetWeeks = dashboardScope === 'week' ? [currentInfo]
+        : dashboardScope === 'month' ? yearWeeks.filter(w => w.monthIndex === currentInfo.monthIndex)
+        : yearWeeks;
 
-      if (dashboardScope === 'week') {
-        titleEl.textContent = `Weekly Analytics — ${currentInfo.label}`;
-        subEl.textContent = `Daily breakdown for ${selectedYear}`;
-      } else if (dashboardScope === 'month') {
-        titleEl.textContent = `Monthly Analytics — ${MONTHS_FULL[currentInfo.monthIndex]} ${selectedYear}`;
-        subEl.textContent = `Aggregated across ${targetWeeks.length} weeks in ${MONTHS_FULL[currentInfo.monthIndex]}`;
-      } else {
-        titleEl.textContent = `Full-Year Analytics — ${selectedYear} (52 Weeks)`;
-        subEl.textContent = `Complete 12-month overview of planned vs. actual meals & swaps`;
-      }
+      const items = [];
+      targetWeeks.forEach(w => {
+        const wk = getWeekData(w.weekKey);
+        wk.meals.forEach(m => {
+          if (selectedMemberFilter === 'all' || m.memberIds.includes(selectedMemberFilter)) {
+            items.push({ ...m, weekKey: w.weekKey, displayCode: w.displayCode, monthIndex: w.monthIndex, dateLabel: w.dates[m.dayIdx]?.shortDate || '', dayName: DAYS[m.dayIdx] || '' });
+          }
+        });
+      });
+
+      document.getElementById('dashboard-scope-title').textContent = dashboardScope === 'week' ? `Weekly Analytics — ${currentInfo.label}`
+        : dashboardScope === 'month' ? `Monthly Analytics — ${MONTHS_FULL[currentInfo.monthIndex]} ${selectedYear}`
+        : `Full-Year Analytics — ${selectedYear} (52 Weeks)`;
+      document.getElementById('dashboard-scope-subtitle').textContent = `Showing ${items.length} logged meals across ${targetWeeks.length} week(s)`;
 
       const totalMeals = items.length;
       const changedMeals = items.filter(m => m.status === 'changed');
@@ -1318,78 +1581,39 @@
       const plannedSum = items.reduce((s, m) => s + getMealPlannedKcal(m), 0);
       const actualSum = items.reduce((s, m) => s + getMealActualKcal(m), 0);
       const netDelta = actualSum - plannedSum;
-      const fruitVegCount = items.filter(m => {
-        const f = getFoodById(m.status === 'changed' && m.actualFoodId ? m.actualFoodId : m.foodId);
-        return f.category === 'Fruits' || f.category === 'Veggies & Salads';
-      }).length;
+      const denomDays = dashboardScope === 'week' ? 7 : targetWeeks.length * 7;
 
-      // 5 KPI Cards
       document.getElementById('dashboard-kpis').innerHTML = `
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold text-stone-500">Plan Adherence</div>
-          <div class="text-2xl font-display font-extrabold text-emerald-800 mt-1">${adherence}%</div>
-          <div class="text-[11px] text-stone-400 mt-0.5">${totalMeals - changedMeals.length}/${totalMeals} meals on track</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold text-stone-500">Planned Calories</div>
-          <div class="text-2xl font-display font-extrabold text-stone-800 mt-1">${plannedSum.toLocaleString()}</div>
-          <div class="text-[11px] text-stone-400 mt-0.5">Baseline total kcal</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold text-stone-500">Actual &amp; Variance</div>
-          <div class="text-2xl font-display font-extrabold text-emerald-900 mt-1">${actualSum.toLocaleString()}</div>
-          <div class="text-[11px] font-bold mt-0.5 ${netDelta > 0 ? 'text-rose-600' : 'text-emerald-700'}">
-            ${netDelta > 0 ? '+' : ''}${netDelta.toLocaleString()} kcal net
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold text-stone-500">Changes Logged</div>
-          <div class="text-2xl font-display font-extrabold text-orange-600 mt-1">${changedMeals.length}</div>
-          <div class="text-[11px] text-stone-400 mt-0.5">Post-plan swaps</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm col-span-2 sm:col-span-1">
-          <div class="text-xs font-semibold text-stone-500">Fruits &amp; Veggies</div>
-          <div class="text-2xl font-display font-extrabold text-emerald-600 mt-1">${fruitVegCount}</div>
-          <div class="text-[11px] text-stone-400 mt-0.5">Produce servings</div>
-        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm"><div class="text-xs font-semibold text-stone-500">Planned Avg kcal</div><div class="text-2xl font-display font-extrabold text-stone-800 mt-1">${Math.round(plannedSum / denomDays).toLocaleString()}</div><div class="text-[11px] text-stone-400">per day</div></div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm"><div class="text-xs font-semibold text-stone-500">Actual Avg kcal</div><div class="text-2xl font-display font-extrabold text-emerald-900 mt-1">${Math.round(actualSum / denomDays).toLocaleString()}</div><div class="text-[11px] text-stone-400">per day</div></div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm"><div class="text-xs font-semibold text-stone-500">Variance / Delta</div><div class="text-2xl font-display font-extrabold mt-1 ${netDelta > 0 ? 'text-rose-600' : 'text-emerald-700'}">${netDelta > 0 ? '+' : ''}${netDelta.toLocaleString()}</div><div class="text-[11px] text-stone-400">net kcal</div></div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm"><div class="text-xs font-semibold text-stone-500">Adherence %</div><div class="text-2xl font-display font-extrabold text-emerald-800 mt-1">${adherence}%</div><div class="text-[11px] text-stone-400">${totalMeals - changedMeals.length}/${totalMeals} on track</div></div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm col-span-2 sm:col-span-1"><div class="text-xs font-semibold text-stone-500">Post-Plan Changes</div><div class="text-2xl font-display font-extrabold text-orange-600 mt-1">${changedMeals.length}</div><div class="text-[11px] text-stone-400">swaps logged</div></div>
       `;
 
-      // Audit Log Table
-      document.getElementById('audit-count-badge').textContent = `${changedMeals.length} Change${changedMeals.length === 1 ? '' : 's'}`;
-      const tbody = document.getElementById('audit-log-tbody');
-      if (changedMeals.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-stone-400 text-sm">No post-plan changes logged in this period.</td></tr>`;
-      } else {
-        tbody.innerHTML = changedMeals.map(m => {
-          const orig = getFoodById(m.foodId);
-          const delta = getMealActualKcal(m) - getMealPlannedKcal(m);
-          const slotLabel = SLOTS.find(s => s.id === m.slot)?.label || m.slot;
-          const mems = m.memberIds.length === state.members.length ? 'Whole Family' : m.memberIds.map(id => state.members.find(x => x.id === id)?.name).join(', ');
-          return `
-            <tr class="hover:bg-stone-50/70">
-              <td class="py-3 px-4">
-                <div class="font-semibold text-stone-800">${m.dateLabel}</div>
-                <div class="text-[11px] text-stone-400">${m.weekKey}</div>
-              </td>
-              <td class="py-3 px-4">
-                <div class="font-medium text-stone-800 text-xs">${slotLabel}</div>
-                <div class="text-[11px] text-stone-500">${mems}</div>
-              </td>
-              <td class="py-3 px-4 text-stone-400 line-through text-xs sm:text-sm">${orig.name}</td>
-              <td class="py-3 px-4 font-semibold text-stone-800 text-xs sm:text-sm">${getMealActualName(m)}</td>
-              <td class="py-3 px-4">
-                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${delta > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
-                  ${delta > 0 ? '+' : ''}${delta} kcal
-                </span>
-              </td>
-              <td class="py-3 px-4">
-                <span class="inline-block px-2 py-0.5 rounded bg-orange-100 text-orange-900 text-xs font-semibold">${m.reason}</span>
-                ${m.note ? `<div class="text-xs text-stone-500 mt-0.5 italic">"${m.note}"</div>` : ''}
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
+      // Audit Log with Search
+      const q = (document.getElementById('audit-search')?.value || '').toLowerCase();
+      const family = getFamily();
+      const filteredChanges = changedMeals.filter(m => {
+        if (!q) return true;
+        const txt = `${m.dateLabel} ${m.dayName} ${getFoodById(m.foodId).name} ${getMealActualName(m)} ${m.reason} ${m.note || ''} ${m.editedBy || ''}`.toLowerCase();
+        return txt.includes(q);
+      });
+      document.getElementById('audit-count-badge').textContent = `${filteredChanges.length} Change${filteredChanges.length === 1 ? '' : 's'}`;
+      document.getElementById('audit-log-tbody').innerHTML = filteredChanges.length ? filteredChanges.map(m => {
+        const delta = getMealActualKcal(m) - getMealPlannedKcal(m);
+        const mems = m.memberIds.length === family.length ? 'Whole Family' : m.memberIds.map(id => family.find(x => x.id === id)?.name).join(', ');
+        return `
+          <tr class="hover:bg-stone-50/70">
+            <td class="py-3 px-4"><div class="font-semibold text-stone-800">${m.dayName.slice(0,3)}, ${m.dateLabel}</div><div class="text-[11px] text-stone-400">${m.displayCode}</div></td>
+            <td class="py-3 px-4"><div class="font-medium text-stone-800 text-xs">${SLOTS.find(s => s.id === m.slot)?.label || m.slot}</div><div class="text-[11px] text-stone-500">${mems}</div></td>
+            <td class="py-3 px-4 text-xs sm:text-sm"><span class="text-stone-400 line-through">${getFoodById(m.foodId).name}</span> <span class="text-orange-600 font-bold">→</span> <span class="font-semibold text-stone-800">${getMealActualName(m)}</span></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${delta > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${delta > 0 ? '+' : ''}${delta} kcal</span></td>
+            <td class="py-3 px-4"><span class="inline-block px-2 py-0.5 rounded bg-orange-100 text-orange-900 text-xs font-semibold">${m.reason}</span>${m.note ? `<div class="text-xs text-stone-500 mt-0.5 italic">"${m.note}"</div>` : ''}</td>
+            <td class="py-3 px-4 text-xs font-semibold text-stone-600">${m.editedBy || '—'}</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="6" class="py-8 text-center text-stone-400 text-sm">No matching post-plan changes found.</td></tr>`;
 
       renderDashboardCharts(items, changedMeals, targetWeeks);
     }
@@ -1397,31 +1621,24 @@
     function renderDashboardCharts(items, changedMeals, targetWeeks) {
       const target = getTargetKcalForFilter();
       let labels = [], plannedSeries = [], actualSeries = [], targetSeries = [];
-
       if (dashboardScope === 'week') {
-        document.getElementById('chart-main-title').textContent = 'Daily Planned vs. Actual Calories';
-        document.getElementById('chart-main-subtitle').textContent = 'Monday to Sunday with daily target';
-        document.getElementById('chart-target-badge').textContent = `Target: ${target} kcal/day`;
         labels = DAYS.map(d => d.slice(0, 3));
         plannedSeries = DAYS.map((_, i) => items.filter(m => m.dayIdx === i).reduce((s, m) => s + getMealPlannedKcal(m), 0));
         actualSeries = DAYS.map((_, i) => items.filter(m => m.dayIdx === i).reduce((s, m) => s + getMealActualKcal(m), 0));
         targetSeries = DAYS.map(() => target);
+        document.getElementById('chart-target-badge').textContent = `Target: ${target} kcal/day`;
       } else if (dashboardScope === 'month') {
-        document.getElementById('chart-main-title').textContent = 'Weekly Planned vs. Actual Calories';
-        document.getElementById('chart-main-subtitle').textContent = 'Week-by-week totals for selected month';
-        document.getElementById('chart-target-badge').textContent = `Target: ${(target * 7).toLocaleString()} kcal/wk`;
         labels = targetWeeks.map(w => `W${String(w.weekNum).padStart(2,'0')}`);
         plannedSeries = targetWeeks.map(w => items.filter(m => m.weekKey === w.weekKey).reduce((s, m) => s + getMealPlannedKcal(m), 0));
         actualSeries = targetWeeks.map(w => items.filter(m => m.weekKey === w.weekKey).reduce((s, m) => s + getMealActualKcal(m), 0));
         targetSeries = targetWeeks.map(() => target * 7);
+        document.getElementById('chart-target-badge').textContent = `Target: ${(target * 7).toLocaleString()} kcal/wk`;
       } else {
-        document.getElementById('chart-main-title').textContent = `12-Month Planned vs. Actual Calories (${selectedYear})`;
-        document.getElementById('chart-main-subtitle').textContent = 'Monthly calorie totals across the full year';
-        document.getElementById('chart-target-badge').textContent = `Full Year ${selectedYear}`;
         labels = MONTHS_SHORT;
-        plannedSeries = MONTHS_SHORT.map((_, mIdx) => items.filter(m => m.monthIndex === mIdx).reduce((s, m) => s + getMealPlannedKcal(m), 0));
-        actualSeries = MONTHS_SHORT.map((_, mIdx) => items.filter(m => m.monthIndex === mIdx).reduce((s, m) => s + getMealActualKcal(m), 0));
+        plannedSeries = MONTHS_SHORT.map((_, mi) => items.filter(m => m.monthIndex === mi).reduce((s, m) => s + getMealPlannedKcal(m), 0));
+        actualSeries = MONTHS_SHORT.map((_, mi) => items.filter(m => m.monthIndex === mi).reduce((s, m) => s + getMealActualKcal(m), 0));
         targetSeries = MONTHS_SHORT.map(() => target * 30);
+        document.getElementById('chart-target-badge').textContent = `Full Year ${selectedYear}`;
       }
 
       if (charts.calories) charts.calories.destroy();
@@ -1435,107 +1652,46 @@
             { label: 'Target', data: targetSeries, type: 'line', borderColor: '#C2410C', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
           ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-          scales: { y: { beginAtZero: true, grid: { color: '#F3F4F6' } }, x: { grid: { display: false } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }, scales: { y: { beginAtZero: true } } }
       });
 
-      // Reasons Doughnut
       const rCounts = {};
       changedMeals.forEach(m => { rCounts[m.reason] = (rCounts[m.reason] || 0) + 1; });
-      const rLabels = Object.keys(rCounts);
-      const rVals = Object.values(rCounts);
-
+      const rLabels = Object.keys(rCounts), rVals = Object.values(rCounts);
       if (charts.reasons) charts.reasons.destroy();
       charts.reasons = new Chart(document.getElementById('chart-reasons'), {
         type: 'doughnut',
-        data: {
-          labels: rLabels.length ? rLabels : ['No Changes'],
-          datasets: [{
-            data: rVals.length ? rVals : [1],
-            backgroundColor: rVals.length ? ['#C2410C', '#D97706', '#059669', '#6366F1', '#E11D48', '#0EA5E9', '#8B5CF6'] : ['#E5E7EB'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
-        }
+        data: { labels: rLabels.length ? rLabels : ['No Changes'], datasets: [{ data: rVals.length ? rVals : [1], backgroundColor: rVals.length ? ['#C2410C', '#D97706', '#059669', '#6366F1', '#E11D48', '#0EA5E9', '#8B5CF6'] : ['#E5E7EB'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
       });
 
-      // Food Groups & Macros
-      const groups = {
-        'South Indian Tiffins': 0,
-        'Curries & Rice Mains': 0,
-        'Non-Veg Specials': 0,
-        'Fruits': 0,
-        'Veggies & Salads': 0,
-        'Snacks & Drinks': 0
-      };
+      const groups = { 'South Indian Tiffins': 0, 'Curries & Rice Mains': 0, 'Non-Veg Specials': 0, 'Fruits': 0, 'Veggies & Salads': 0, 'Snacks & Drinks': 0 };
       let totalP = 0, totalC = 0, totalF = 0;
-
       items.forEach(m => {
         const isCh = m.status === 'changed';
         if (isCh && m.customActualName) {
-          // Estimate macros for custom outside food
           const kcal = Number(m.customActualKcal) || 500;
-          totalP += Math.round((kcal * 0.18) / 4);
-          totalC += Math.round((kcal * 0.50) / 4);
-          totalF += Math.round((kcal * 0.32) / 9);
+          totalP += (kcal * 0.18) / 4; totalC += (kcal * 0.50) / 4; totalF += (kcal * 0.32) / 9;
           return;
         }
         const f = getFoodById(isCh && m.actualFoodId ? m.actualFoodId : m.foodId);
         const mult = isCh ? (m.actualPortion || 1) : (m.portion || 1);
         if (groups[f.category] !== undefined) groups[f.category]++;
-        totalP += (f.protein || 0) * mult;
-        totalC += (f.carbs || 0) * mult;
-        totalF += (f.fat || 0) * mult;
+        totalP += (f.protein || 0) * mult; totalC += (f.carbs || 0) * mult; totalF += (f.fat || 0) * mult;
       });
 
       if (charts.groups) charts.groups.destroy();
       charts.groups = new Chart(document.getElementById('chart-groups'), {
         type: 'bar',
-        data: {
-          labels: Object.keys(groups),
-          datasets: [{
-            label: 'Servings',
-            data: Object.values(groups),
-            backgroundColor: ['#D97706', '#065F46', '#E11D48', '#10B981', '#84CC16', '#6366F1'],
-            borderRadius: 6
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true, grid: { color: '#F3F4F6' } }, y: { grid: { display: false } } }
-        }
+        data: { labels: Object.keys(groups), datasets: [{ data: Object.values(groups), backgroundColor: ['#D97706', '#065F46', '#E11D48', '#10B981', '#84CC16', '#6366F1'], borderRadius: 6 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
       });
 
       if (charts.macros) charts.macros.destroy();
       charts.macros = new Chart(document.getElementById('chart-macros'), {
         type: 'doughnut',
-        data: {
-          labels: [`Protein (${Math.round(totalP)}g)`, `Carbs (${Math.round(totalC)}g)`, `Fat (${Math.round(totalF)}g)`],
-          datasets: [{
-            data: [Math.round(totalP), Math.round(totalC), Math.round(totalF)],
-            backgroundColor: ['#059669', '#D97706', '#C2410C'],
-            borderWidth: 2,
-            borderColor: '#FFFFFF'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '55%',
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } } }
-        }
+        data: { labels: [`Protein (${Math.round(totalP)}g)`, `Carbs (${Math.round(totalC)}g)`, `Fat (${Math.round(totalF)}g)`], datasets: [{ data: [Math.round(totalP), Math.round(totalC), Math.round(totalF)], backgroundColor: ['#059669', '#D97706', '#C2410C'], borderWidth: 2, borderColor: '#FFFFFF' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } } } }
       });
     }
 
@@ -1544,7 +1700,6 @@
       const q = (document.getElementById('library-search')?.value || '').toLowerCase();
       const cat = document.getElementById('library-category')?.value || 'All';
       const diet = document.getElementById('library-diet')?.value || 'All';
-
       const filtered = getAllFoods().filter(f => {
         if (cat !== 'All' && f.category !== cat) return false;
         if (diet === 'Veg' && !f.veg) return false;
@@ -1552,18 +1707,12 @@
         if (q && !f.name.toLowerCase().includes(q) && !f.category.toLowerCase().includes(q)) return false;
         return true;
       });
-
-      const wkInfo = getWeekInfo(selectedWeekKey);
-      const dayLabel = wkInfo.dates[selectedDayIdx]?.shortDate || 'Today';
-
+      const dayLabel = getWeekInfo(selectedWeekKey).dates[selectedDayIdx]?.shortDate || 'Today';
       document.getElementById('food-library-grid').innerHTML = filtered.map(f => `
         <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col justify-between gap-3 hover:border-emerald-300 transition">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${f.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
-                <h4 class="font-bold text-sm text-stone-800">${f.name}</h4>
-              </div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${f.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span><h4 class="font-bold text-sm text-stone-800">${f.name}</h4></div>
               <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg shrink-0">${f.kcal} kcal</span>
             </div>
             <div class="text-[11px] font-medium text-stone-500 mt-1">${f.category}</div>
@@ -1573,9 +1722,7 @@
               <span class="px-2 py-0.5 rounded bg-stone-100">F: <b>${f.fat}g</b></span>
             </div>
           </div>
-          <button onclick="openAddMealModal(${selectedDayIdx}, 'lunch', '${f.id}')" class="w-full py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
-            + Add to ${dayLabel} Plan
-          </button>
+          <button onclick="openAddMealModal(${selectedDayIdx}, 'lunch', '${f.id}')" class="w-full py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">+ Add to ${dayLabel}</button>
         </div>
       `).join('');
     }
@@ -1583,26 +1730,16 @@
     // ==================== RENDER: GROCERY & PREP ====================
     function renderExtras() {
       const wkInfo = getWeekInfo(selectedWeekKey);
-      const wkData = ensureWeek(selectedWeekKey);
+      const wkData = getWeekData(selectedWeekKey);
+      const gData = getGroceryData(selectedWeekKey);
       document.getElementById('whatsapp-week-label').textContent = wkInfo.label;
 
-      const groups = {
-        'Produce (Fruits & Veggies)': new Set(),
-        'Grains, Dals & Spices': new Set(),
-        'Dairy, Eggs & Meat': new Set(),
-        'Other': new Set()
-      };
+      const groups = {};
+      GROCERY_GROUPS.forEach(g => groups[g] = new Set());
+      wkData.meals.forEach(m => (getFoodById(m.foodId).ingredients || []).forEach(ing => (groups[ing.g] || groups['Pantry/Spices']).add(ing.n)));
+      (gData.extras || []).forEach(x => groups['Pantry/Spices'].add(x));
+      const checkedSet = new Set(gData.checked || []);
 
-      wkData.meals.forEach(m => {
-        (getFoodById(m.foodId).ingredients || []).forEach(ing => {
-          if (groups[ing.g]) groups[ing.g].add(ing.n);
-          else groups['Other'].add(ing.n);
-        });
-      });
-      (state.extraGroceries[selectedWeekKey] || []).forEach(item => groups['Other'].add(item));
-
-      const checkedMap = state.groceryChecked[selectedWeekKey] || {};
-      const gContainer = document.getElementById('grocery-list-container');
       const cards = Object.entries(groups).map(([gName, set]) => {
         const items = Array.from(set);
         if (!items.length) return '';
@@ -1612,41 +1749,33 @@
             <div class="space-y-1.5">
               ${items.map(item => `
                 <label class="flex items-center gap-2 text-sm cursor-pointer select-none">
-                  <input type="checkbox" ${checkedMap[item] ? 'checked' : ''} onchange="toggleGroceryCheck('${item.replace(/'/g, "\\'")}')" class="w-4 h-4 rounded text-emerald-700" />
-                  <span class="${checkedMap[item] ? 'line-through text-stone-400' : 'text-stone-700'}">${item}</span>
+                  <input type="checkbox" ${checkedSet.has(item) ? 'checked' : ''} onchange="toggleGroceryCheck('${item.replace(/'/g, "\\'")}')" class="w-4 h-4 rounded text-emerald-700" />
+                  <span class="${checkedSet.has(item) ? 'line-through text-stone-400' : 'text-stone-700'}">${item}</span>
                 </label>
               `).join('')}
             </div>
           </div>
         `;
       }).join('');
-      gContainer.innerHTML = cards || `<p class="text-xs text-stone-400 col-span-2 text-center py-6">No meals planned for this week yet. Add meals or click Auto-Fill to generate your grocery list.</p>`;
+      document.getElementById('grocery-list-container').innerHTML = cards || `<p class="text-xs text-stone-400 col-span-2 text-center py-6">No meals planned for this week yet.</p>`;
 
-      // Night-Before Prep Reminders
       const preps = [];
       wkData.meals.forEach(m => {
         const f = getFoodById(m.foodId);
         if (f.prepNote) {
-          const prevDay = DAYS[(m.dayIdx + 6) % 7];
-          const forDate = wkInfo.dates[m.dayIdx]?.shortDate || DAYS[m.dayIdx];
-          preps.push({ prevDay, forDate, dish: f.name, note: f.prepNote });
+          preps.push({ prevDay: DAYS[(m.dayIdx + 6) % 7], forDate: wkInfo.dates[m.dayIdx]?.shortDate || DAYS[m.dayIdx], dish: f.name, note: f.prepNote });
         }
       });
-
-      const pContainer = document.getElementById('prep-reminders-container');
-      pContainer.innerHTML = preps.length ? preps.map(p => `
+      document.getElementById('prep-reminders-container').innerHTML = preps.length ? preps.map(p => `
         <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200 text-xs space-y-1">
-          <div class="font-bold text-orange-950 flex items-center justify-between">
-            <span>${p.prevDay} Night</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-200/70 text-orange-900">For ${p.forDate}</span>
-          </div>
+          <div class="font-bold text-orange-950 flex items-center justify-between"><span>${p.prevDay} Night</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-200/70 text-orange-900">For ${p.forDate}</span></div>
           <div class="font-semibold text-stone-800">${p.dish}</div>
           <div class="text-stone-600">${p.note}</div>
         </div>
-      `).join('') : `<p class="text-xs text-stone-400 py-4 text-center">No overnight soaking or marinating reminders for this week.</p>`;
+      `).join('') : `<p class="text-xs text-stone-400 py-4 text-center">No overnight prep reminders for this week.</p>`;
     }
 
-    // ==================== ACTIONS & MODALS ====================
+    // ==================== ACTIONS & SYNC MODAL ====================
     window.switchTab = function(tab) {
       activeTab = tab;
       ['planner', 'dashboard', 'library', 'extras'].forEach(t => {
@@ -1659,120 +1788,143 @@
       renderAll();
     };
 
+    window.openSyncModal = function() {
+      document.getElementById('sync-device-name').value = syncConfig.deviceName || '';
+      document.getElementById('sync-webapp-url').value = syncConfig.url || '';
+      document.getElementById('sync-pin').value = syncConfig.pin || '';
+      updateSyncPillUI();
+      document.getElementById('modal-sync').classList.remove('hidden');
+      lucide.createIcons();
+    };
+    window.togglePinVisibility = function() {
+      const inp = document.getElementById('sync-pin');
+      const btn = document.getElementById('btn-toggle-pin');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+    };
+    window.saveAndConnectSync = async function() {
+      syncConfig.deviceName = document.getElementById('sync-device-name').value.trim();
+      syncConfig.url = document.getElementById('sync-webapp-url').value.trim();
+      syncConfig.pin = document.getElementById('sync-pin').value.trim();
+      if (!syncConfig.url.startsWith('https://') || !syncConfig.pin) {
+        showToast('Please enter a valid https:// Web App URL and Family PIN.');
+        return;
+      }
+      saveSyncMeta();
+      startSyncLoops();
+      showToast('Connecting to Family Sync…');
+      await pullFromCloud({ silent: false });
+    };
+    window.manualSyncNow = async function() {
+      if (!isSyncConfigured()) { showToast('Please Save & Connect first.'); return; }
+      await pushDirtyKeys();
+      await pullFromCloud({ silent: false });
+    };
+    window.uploadAllLocalDataToCloud = async function() {
+      if (!isSyncConfigured()) { showToast('Please Save & Connect first.'); return; }
+      const allKeys = listAllLocalSyncKeys();
+      if (!allKeys.length) { showToast('No local data to upload.'); return; }
+      showToast(`Uploading ${allKeys.length} records to Google Sheets…`);
+      await pushDirtyKeys(allKeys);
+      showToast('All local data uploaded to Family Sync!');
+    };
+    window.disconnectSync = function() {
+      syncConfig = { url: '', pin: '', deviceName: '' };
+      syncStatus = 'local';
+      lastSyncedAt = 0;
+      saveSyncMeta();
+      startSyncLoops();
+      updateSyncPillUI();
+      showToast('Disconnected from Cloud Sync (Local Only).');
+    };
+    function generateSetupLink() {
+      const payload = JSON.stringify({ url: syncConfig.url.trim(), pin: syncConfig.pin.trim() });
+      const base = window.location.origin + window.location.pathname;
+      return `${base}#sync=${utf8ToBase64(payload)}`;
+    }
+    window.copySetupLink = function() {
+      if (!isSyncConfigured()) return;
+      copyTextToClipboard(generateSetupLink(), '1-tap setup link copied! Send it privately to your spouse.');
+    };
+    window.sendSetupLinkWhatsApp = function() {
+      if (!isSyncConfigured()) return;
+      const link = generateSetupLink();
+      const msg = `Hi! Tap this private link once to connect your phone to our shared ManaMenu family meal planner (then tap ⋮ → Add to Home Screen):\n\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    // Meal Actions
     window.setMemberFilter = function(id) { selectedMemberFilter = id; renderAll(); };
     window.selectDay = function(idx) { selectedDayIdx = idx; renderPlanner(); };
-
     window.toggleBaselineLock = function() {
-      const wk = ensureWeek(selectedWeekKey);
+      const wk = getWeekData(selectedWeekKey);
       wk.isLocked = !wk.isLocked;
-      saveState();
+      writeKeyJSON(selectedWeekKey, wk);
       renderPlanner();
-      showToast(wk.isLocked ? 'Week baseline locked!' : 'Week unlocked for editing.');
+      showToast(wk.isLocked ? 'Week baseline locked!' : 'Week unlocked.');
     };
-
     window.autoFillBalancedWeek = function() {
-      state.weeks[selectedWeekKey] = { isLocked: true, meals: buildBalancedWeekMeals(0) };
-      saveState();
+      writeKeyJSON(selectedWeekKey, { isLocked: true, meals: buildBalancedWeekMeals(0) });
       renderAll();
-      showToast(`Auto-filled balanced South Indian week for ${selectedWeekKey}!`);
+      showToast('Auto-filled balanced South Indian week!');
     };
-
     window.markMealFollowed = function(mealId) {
-      const wk = ensureWeek(selectedWeekKey);
+      const wk = getWeekData(selectedWeekKey);
       const meal = wk.meals.find(m => m.id === mealId);
       if (!meal) return;
       meal.status = meal.status === 'followed' ? 'planned' : 'followed';
+      meal.editedBy = getEditorName();
       delete meal.actualFoodId; delete meal.actualPortion; delete meal.customActualName; delete meal.customActualKcal; delete meal.reason; delete meal.note;
-      saveState();
+      writeKeyJSON(selectedWeekKey, wk);
       renderAll();
     };
-
     window.deleteMeal = function(mealId) {
-      const wk = ensureWeek(selectedWeekKey);
+      const wk = getWeekData(selectedWeekKey);
       wk.meals = wk.meals.filter(m => m.id !== mealId);
-      saveState();
+      writeKeyJSON(selectedWeekKey, wk);
       renderAll();
       showToast('Meal removed.');
     };
 
     // Add Meal Modal
-    window.openAddMealModal = function(dayIdx, slot, preselectFoodId = null) {
+    window.openAddMealModal = function(dayIdx, slot, preselect = null) {
       const wkInfo = getWeekInfo(selectedWeekKey);
-      const slotLabel = SLOTS.find(s => s.id === slot)?.label || slot;
-      addModalCtx = {
-        dayIdx, slot, cat: 'All',
-        foodId: preselectFoodId || DEFAULT_FOODS[0].id,
-        portion: 1,
-        memberIds: selectedMemberFilter === 'all' ? state.members.map(m => m.id) : [selectedMemberFilter]
-      };
-      document.getElementById('add-meal-subtitle').textContent = `${wkInfo.dates[dayIdx].dayName}, ${wkInfo.dates[dayIdx].shortDate} • ${slotLabel}`;
+      const family = getFamily();
+      addModalCtx = { dayIdx, slot, cat: 'All', foodId: preselect || DEFAULT_FOODS[0].id, portion: 1, memberIds: selectedMemberFilter === 'all' ? family.map(m => m.id) : [selectedMemberFilter] };
+      document.getElementById('add-meal-subtitle').textContent = `${wkInfo.dates[dayIdx].dayName}, ${wkInfo.dates[dayIdx].shortDate} • ${SLOTS.find(s => s.id === slot)?.label || slot}`;
       document.getElementById('add-meal-search').value = '';
-      renderAddMealCatPills();
-      renderAddMealDishList();
-      selectAddPortion(1);
-      renderAddMealMembers();
+      renderAddMealCatPills(); renderAddMealDishList(); selectAddPortion(1); renderAddMealMembers();
       document.getElementById('modal-add-meal').classList.remove('hidden');
       lucide.createIcons();
     };
-
     function renderAddMealCatPills() {
       const cats = ['All', 'South Indian Tiffins', 'Curries & Rice Mains', 'Non-Veg Specials', 'Fruits', 'Veggies & Salads', 'Snacks & Drinks'];
-      document.getElementById('add-meal-cat-pills').innerHTML = cats.map(c => `
-        <button type="button" onclick="selectAddCat('${c}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border transition ${addModalCtx.cat === c ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-stone-50 text-stone-600 border-stone-200'}">${c}</button>
-      `).join('');
+      document.getElementById('add-meal-cat-pills').innerHTML = cats.map(c => `<button type="button" onclick="selectAddCat('${c}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border ${addModalCtx.cat === c ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-stone-50 text-stone-600 border-stone-200'}">${c}</button>`).join('');
     }
     window.selectAddCat = function(c) { addModalCtx.cat = c; renderAddMealCatPills(); renderAddMealDishList(); };
-
     window.renderAddMealDishList = function() {
       const q = document.getElementById('add-meal-search').value.toLowerCase();
-      const list = getAllFoods().filter(f => {
-        if (addModalCtx.cat !== 'All' && f.category !== addModalCtx.cat) return false;
-        return f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q);
-      });
-      document.getElementById('add-meal-dish-list').innerHTML = list.map(f => `
-        <button type="button" onclick="selectAddFood('${f.id}')" class="w-full text-left px-3 py-2 flex items-center justify-between text-xs sm:text-sm ${addModalCtx.foodId === f.id ? 'bg-emerald-50 text-emerald-900 font-bold' : 'hover:bg-stone-50 text-stone-700'}">
-          <span class="flex items-center gap-1.5 truncate">
-            <span class="w-2 h-2 rounded-full shrink-0 ${f.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
-            <span class="truncate">${f.name}</span>
-          </span>
-          <span class="text-xs font-semibold text-stone-500 shrink-0 ml-2">${f.kcal} kcal</span>
-        </button>
-      `).join('');
+      const list = getAllFoods().filter(f => (addModalCtx.cat === 'All' || f.category === addModalCtx.cat) && (f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q)));
+      document.getElementById('add-meal-dish-list').innerHTML = list.map(f => `<button type="button" onclick="selectAddFood('${f.id}')" class="w-full text-left px-3 py-2 flex items-center justify-between text-xs sm:text-sm ${addModalCtx.foodId === f.id ? 'bg-emerald-50 text-emerald-900 font-bold' : 'hover:bg-stone-50 text-stone-700'}"><span class="truncate">${f.name}</span><span class="text-xs font-semibold text-stone-500 ml-2">${f.kcal} kcal</span></button>`).join('');
     };
-
     window.selectAddFood = function(id) { addModalCtx.foodId = id; renderAddMealDishList(); };
     window.selectAddPortion = function(p) {
       addModalCtx.portion = p;
       document.querySelectorAll('.portion-btn').forEach(btn => {
         const active = Number(btn.dataset.portion) === p;
-        btn.className = `portion-btn py-1.5 rounded-xl border text-sm font-semibold transition ${active ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-stone-700 border-stone-200'}`;
+        btn.className = `portion-btn py-1.5 rounded-xl border text-sm font-semibold ${active ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-stone-700 border-stone-200'}`;
       });
     };
-
     function renderAddMealMembers() {
-      document.getElementById('add-meal-members').innerHTML = state.members.map(m => {
-        const checked = addModalCtx.memberIds.includes(m.id);
-        return `<button type="button" onclick="toggleAddMember('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${checked ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-stone-600 border-stone-200'}">${m.name}</button>`;
-      }).join('');
+      document.getElementById('add-meal-members').innerHTML = getFamily().map(m => `<button type="button" onclick="toggleAddMember('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${addModalCtx.memberIds.includes(m.id) ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-stone-600 border-stone-200'}">${m.name}</button>`).join('');
     }
-    window.toggleAddMember = function(id) {
-      addModalCtx.memberIds = addModalCtx.memberIds.includes(id) ? addModalCtx.memberIds.filter(x => x !== id) : [...addModalCtx.memberIds, id];
-      renderAddMealMembers();
-    };
-    window.toggleAllAddMembers = function() {
-      addModalCtx.memberIds = addModalCtx.memberIds.length === state.members.length ? [] : state.members.map(m => m.id);
-      renderAddMealMembers();
-    };
-
+    window.toggleAddMember = function(id) { addModalCtx.memberIds = addModalCtx.memberIds.includes(id) ? addModalCtx.memberIds.filter(x => x !== id) : [...addModalCtx.memberIds, id]; renderAddMealMembers(); };
+    window.toggleAllAddMembers = function() { const fam = getFamily(); addModalCtx.memberIds = addModalCtx.memberIds.length === fam.length ? [] : fam.map(m => m.id); renderAddMealMembers(); };
     window.confirmAddMeal = function() {
       if (!addModalCtx.memberIds.length) { showToast('Select at least one family member.'); return; }
-      const wk = ensureWeek(selectedWeekKey);
-      wk.meals.push({
-        id: uid(), dayIdx: addModalCtx.dayIdx, slot: addModalCtx.slot,
-        foodId: addModalCtx.foodId, portion: addModalCtx.portion,
-        memberIds: [...addModalCtx.memberIds], status: 'planned'
-      });
-      saveState();
+      const wk = getWeekData(selectedWeekKey);
+      wk.meals.push({ id: uid(), dayIdx: addModalCtx.dayIdx, slot: addModalCtx.slot, foodId: addModalCtx.foodId, portion: addModalCtx.portion, memberIds: [...addModalCtx.memberIds], status: 'planned', editedBy: getEditorName() });
+      writeKeyJSON(selectedWeekKey, wk);
       closeModal('modal-add-meal');
       renderAll();
       showToast('Dish added to plan!');
@@ -1780,29 +1932,19 @@
 
     // Swap Modal
     window.openSwapModal = function(mealId) {
-      const wk = ensureWeek(selectedWeekKey);
-      const meal = wk.meals.find(m => m.id === mealId);
+      const meal = getWeekData(selectedWeekKey).meals.find(m => m.id === mealId);
       if (!meal) return;
-      const orig = getFoodById(meal.foodId);
-      swapModalCtx = {
-        mealId,
-        mode: meal.customActualName ? 'custom' : 'library',
-        actualFoodId: meal.actualFoodId || meal.foodId,
-        actualPortion: meal.actualPortion || meal.portion || 1
-      };
-      document.getElementById('swap-original-summary').textContent = `Planned: ${orig.name} (${getMealPlannedKcal(meal)} kcal)`;
+      swapModalCtx = { mealId, mode: meal.customActualName ? 'custom' : 'library', actualFoodId: meal.actualFoodId || meal.foodId, actualPortion: meal.actualPortion || meal.portion || 1 };
+      document.getElementById('swap-original-summary').textContent = `Planned: ${getFoodById(meal.foodId).name} (${getMealPlannedKcal(meal)} kcal)`;
       document.getElementById('swap-dish-search').value = '';
       document.getElementById('swap-custom-name').value = meal.customActualName || '';
-      document.getElementById('swap-custom-kcal').value = meal.customActualKcal || 550;
-      document.getElementById('swap-reason').value = meal.reason || 'Ordered Outside (Swiggy/Zomato)';
+      document.getElementById('swap-custom-kcal').value = meal.customActualKcal || 650;
+      document.getElementById('swap-reason').value = meal.reason || 'Dining Out/Ordered';
       document.getElementById('swap-note').value = meal.note || '';
-      setSwapMode(swapModalCtx.mode);
-      renderSwapDishList();
-      selectSwapPortion(swapModalCtx.actualPortion);
+      setSwapMode(swapModalCtx.mode); renderSwapDishList(); selectSwapPortion(swapModalCtx.actualPortion);
       document.getElementById('modal-swap-meal').classList.remove('hidden');
       lucide.createIcons();
     };
-
     window.setSwapMode = function(mode) {
       swapModalCtx.mode = mode;
       document.getElementById('swap-library-section').classList.toggle('hidden', mode !== 'library');
@@ -1810,18 +1952,11 @@
       document.getElementById('swap-mode-library').className = mode === 'library' ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-orange-900 shadow-xs' : 'py-1.5 rounded-lg text-xs font-bold text-stone-500';
       document.getElementById('swap-mode-custom').className = mode === 'custom' ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-orange-900 shadow-xs' : 'py-1.5 rounded-lg text-xs font-bold text-stone-500';
     };
-
     window.renderSwapDishList = function() {
       const q = document.getElementById('swap-dish-search').value.toLowerCase();
       const list = getAllFoods().filter(f => f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q));
-      document.getElementById('swap-dish-list').innerHTML = list.map(f => `
-        <button type="button" onclick="selectSwapFood('${f.id}')" class="w-full text-left px-3 py-2 flex items-center justify-between text-xs sm:text-sm ${swapModalCtx.actualFoodId === f.id ? 'bg-orange-50 text-orange-950 font-bold' : 'hover:bg-stone-50 text-stone-700'}">
-          <span class="truncate">${f.name}</span>
-          <span class="text-xs font-semibold text-stone-500 shrink-0 ml-2">${f.kcal} kcal</span>
-        </button>
-      `).join('');
+      document.getElementById('swap-dish-list').innerHTML = list.map(f => `<button type="button" onclick="selectSwapFood('${f.id}')" class="w-full text-left px-3 py-2 flex items-center justify-between text-xs sm:text-sm ${swapModalCtx.actualFoodId === f.id ? 'bg-orange-50 text-orange-950 font-bold' : 'hover:bg-stone-50 text-stone-700'}"><span class="truncate">${f.name}</span><span class="text-xs font-semibold text-stone-500 ml-2">${f.kcal} kcal</span></button>`).join('');
     };
-
     window.selectSwapFood = function(id) { swapModalCtx.actualFoodId = id; renderSwapDishList(); };
     window.selectSwapPortion = function(p) {
       swapModalCtx.actualPortion = p;
@@ -1830,169 +1965,164 @@
         btn.className = `swap-portion-btn py-1.5 rounded-xl border text-xs font-semibold ${active ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-stone-700 border-stone-200'}`;
       });
     };
-
     window.confirmSwapMeal = function() {
-      const wk = ensureWeek(selectedWeekKey);
+      const wk = getWeekData(selectedWeekKey);
       const meal = wk.meals.find(m => m.id === swapModalCtx.mealId);
       if (!meal) return;
-
       meal.status = 'changed';
+      meal.editedBy = getEditorName();
       if (swapModalCtx.mode === 'custom') {
-        const cName = document.getElementById('swap-custom-name').value.trim();
-        const cKcal = Number(document.getElementById('swap-custom-kcal').value) || 0;
-        if (!cName) { showToast('Please enter the outside/custom dish name.'); return; }
-        meal.customActualName = cName;
-        meal.customActualKcal = cKcal;
+        const name = document.getElementById('swap-custom-name').value.trim();
+        if (!name) { showToast('Enter custom outside dish name.'); return; }
+        meal.customActualName = name;
+        meal.customActualKcal = Number(document.getElementById('swap-custom-kcal').value) || 0;
         delete meal.actualFoodId;
       } else {
         meal.actualFoodId = swapModalCtx.actualFoodId;
         meal.actualPortion = swapModalCtx.actualPortion;
-        delete meal.customActualName;
-        delete meal.customActualKcal;
+        delete meal.customActualName; delete meal.customActualKcal;
       }
       meal.reason = document.getElementById('swap-reason').value;
       meal.note = document.getElementById('swap-note').value.trim();
-      saveState();
+      writeKeyJSON(selectedWeekKey, wk);
       closeModal('modal-swap-meal');
       renderAll();
-      showToast('Post-plan change logged!');
+      showToast('Post-plan change saved!');
     };
-
     window.revertSwapToPlanned = function() {
-      const wk = ensureWeek(selectedWeekKey);
+      const wk = getWeekData(selectedWeekKey);
       const meal = wk.meals.find(m => m.id === swapModalCtx.mealId);
       if (!meal) return;
       meal.status = 'planned';
+      meal.editedBy = getEditorName();
       delete meal.actualFoodId; delete meal.actualPortion; delete meal.customActualName; delete meal.customActualKcal; delete meal.reason; delete meal.note;
-      saveState();
+      writeKeyJSON(selectedWeekKey, wk);
       closeModal('modal-swap-meal');
       renderAll();
       showToast('Reverted to original plan.');
     };
 
-    // Copy From Another Week Modal
+    // Copy Week
     window.openCopyWeekModal = function() {
-      const plannedKeys = Object.keys(state.weeks).filter(k => k !== selectedWeekKey && state.weeks[k].meals.length > 0);
-      if (!plannedKeys.length) {
-        showToast('No other planned weeks found yet. Try Auto-Fill Balanced Week!');
-        return;
-      }
+      const wkKeys = listAllLocalSyncKeys().filter(k => k.startsWith('week_') && k !== selectedWeekKey && getWeekData(k).meals.length > 0);
+      if (!wkKeys.length) { showToast('No other planned weeks yet. Try Auto-Fill Week!'); return; }
       document.getElementById('copy-target-week-label').textContent = getWeekInfo(selectedWeekKey).label;
-      document.getElementById('copy-source-week-select').innerHTML = plannedKeys.map(k => {
+      document.getElementById('copy-source-week-select').innerHTML = wkKeys.map(k => {
         const info = getWeekInfo(k);
-        return `<option value="${k}">${info.year} • ${info.label} (${state.weeks[k].meals.length} meals)</option>`;
+        return `<option value="${k}">${info.year} • ${info.label} (${getWeekData(k).meals.length} meals)</option>`;
       }).join('');
       document.getElementById('modal-copy-week').classList.remove('hidden');
       lucide.createIcons();
     };
-
     window.confirmCopyWeek = function() {
-      const srcKey = document.getElementById('copy-source-week-select').value;
-      const srcMeals = state.weeks[srcKey]?.meals || [];
-      state.weeks[selectedWeekKey] = {
+      const src = document.getElementById('copy-source-week-select').value;
+      const srcMeals = getWeekData(src).meals || [];
+      writeKeyJSON(selectedWeekKey, {
         isLocked: false,
-        meals: srcMeals.map(m => ({
-          id: uid(), dayIdx: m.dayIdx, slot: m.slot,
-          foodId: m.foodId, portion: m.portion,
-          memberIds: [...m.memberIds], status: 'planned'
-        }))
-      };
-      saveState();
+        meals: srcMeals.map(m => ({ id: uid(), dayIdx: m.dayIdx, slot: m.slot, foodId: m.foodId, portion: m.portion, memberIds: [...m.memberIds], status: 'planned', editedBy: getEditorName() }))
+      });
       closeModal('modal-copy-week');
       renderAll();
-      showToast(`Copied ${srcMeals.length} meals into ${selectedWeekKey}!`);
+      showToast(`Copied ${srcMeals.length} meals!`);
     };
 
     // Custom Dish
     window.openCustomDishModal = function() {
       document.getElementById('custom-name').value = '';
       document.getElementById('custom-ingredients').value = '';
+      document.getElementById('custom-prep').value = '';
       document.getElementById('modal-custom-dish').classList.remove('hidden');
       lucide.createIcons();
     };
-
     window.saveCustomDish = function() {
       const name = document.getElementById('custom-name').value.trim();
       const kcal = Number(document.getElementById('custom-kcal').value);
       if (!name || !kcal) { showToast('Enter dish name and calories.'); return; }
       const ingRaw = document.getElementById('custom-ingredients').value.trim();
-      const ingredients = ingRaw ? ingRaw.split(',').map(s => ({ n: s.trim(), g: 'Grains, Dals & Spices' })).filter(x => x.n) : [];
-      state.customFoods.push({
-        id: 'custom_' + uid(), name,
-        category: document.getElementById('custom-category').value,
-        veg: document.getElementById('custom-veg').value === 'true',
-        kcal,
+      const ingredients = ingRaw ? ingRaw.split(',').map(s => ({ n: s.trim(), g: 'Pantry/Spices' })).filter(x => x.n) : [];
+      const customDishes = getCustomDishes();
+      customDishes.push({
+        id: 'custom_' + uid(), name, category: document.getElementById('custom-category').value,
+        veg: document.getElementById('custom-veg').value === 'true', kcal,
         protein: Number(document.getElementById('custom-protein').value) || 0,
         carbs: Number(document.getElementById('custom-carbs').value) || 0,
         fat: Number(document.getElementById('custom-fat').value) || 0,
-        ingredients
+        ingredients, prepNote: document.getElementById('custom-prep').value.trim() || ''
       });
-      saveState();
+      writeKeyJSON('custom_dishes', customDishes);
       closeModal('modal-custom-dish');
       renderFoodLibrary();
-      showToast(`Added "${name}" to Food Library!`);
+      showToast(`Added "${name}"!`);
     };
 
     // Family Modal
-    window.openFamilyModal = function() {
-      renderFamilyModalList();
-      document.getElementById('modal-family').classList.remove('hidden');
-      lucide.createIcons();
-    };
+    window.openFamilyModal = function() { renderFamilyModalList(); document.getElementById('modal-family').classList.remove('hidden'); lucide.createIcons(); };
     function renderFamilyModalList() {
-      document.getElementById('family-modal-list').innerHTML = state.members.map(m => `
+      const fam = getFamily();
+      document.getElementById('family-modal-list').innerHTML = fam.map(m => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
           <div class="flex items-center gap-2 flex-1">
             <input type="text" value="${m.name}" onchange="updateMember('${m.id}','name',this.value)" class="w-28 px-2 py-1 rounded-lg border border-stone-200 text-sm font-semibold bg-white" />
             <input type="number" value="${m.targetKcal}" onchange="updateMember('${m.id}','targetKcal',this.value)" class="w-20 px-2 py-1 rounded-lg border border-stone-200 text-sm bg-white" />
             <span class="text-xs text-stone-500">kcal</span>
           </div>
-          ${state.members.length > 1 ? `<button onclick="deleteMember('${m.id}')" class="p-1.5 text-stone-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+          ${fam.length > 1 ? `<button onclick="deleteMember('${m.id}')" class="p-1.5 text-stone-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
         </div>
       `).join('');
       lucide.createIcons();
     }
     window.updateMember = function(id, field, val) {
-      const m = state.members.find(x => x.id === id);
+      const fam = getFamily();
+      const m = fam.find(x => x.id === id);
       if (!m) return;
       m[field] = field === 'targetKcal' ? Number(val) || 1800 : val.trim() || m.name;
-      saveState(); renderAll();
+      writeKeyJSON('family', fam);
+      renderAll();
     };
     window.addFamilyMember = function() {
       const name = document.getElementById('new-member-name').value.trim();
       const kcal = Number(document.getElementById('new-member-kcal').value) || 1800;
       if (!name) return;
-      state.members.push({ id: uid(), name, targetKcal: kcal, color: '#065F46' });
+      const fam = getFamily();
+      fam.push({ id: uid(), name, targetKcal: kcal, emoji: '👤', color: '#065F46' });
       document.getElementById('new-member-name').value = '';
-      saveState(); renderFamilyModalList(); renderAll();
+      writeKeyJSON('family', fam);
+      renderFamilyModalList(); renderAll();
       showToast(`Added ${name}!`);
     };
     window.deleteMember = function(id) {
-      state.members = state.members.filter(x => x.id !== id);
+      const fam = getFamily().filter(x => x.id !== id);
       if (selectedMemberFilter === id) selectedMemberFilter = 'all';
-      saveState(); renderFamilyModalList(); renderAll();
+      writeKeyJSON('family', fam);
+      renderFamilyModalList(); renderAll();
     };
 
     // Grocery & WhatsApp
     window.toggleGroceryCheck = function(item) {
-      if (!state.groceryChecked[selectedWeekKey]) state.groceryChecked[selectedWeekKey] = {};
-      state.groceryChecked[selectedWeekKey][item] = !state.groceryChecked[selectedWeekKey][item];
-      saveState(); renderExtras();
+      const gKey = getGroceryKeyForWeek(selectedWeekKey);
+      const gData = getGroceryData(selectedWeekKey);
+      const s = new Set(gData.checked || []);
+      if (s.has(item)) s.delete(item); else s.add(item);
+      gData.checked = Array.from(s);
+      writeKeyJSON(gKey, gData);
+      renderExtras();
     };
     window.addExtraGroceryItem = function() {
       const inp = document.getElementById('extra-grocery-input');
       const val = inp.value.trim();
       if (!val) return;
-      if (!state.extraGroceries[selectedWeekKey]) state.extraGroceries[selectedWeekKey] = [];
-      state.extraGroceries[selectedWeekKey].push(val);
+      const gKey = getGroceryKeyForWeek(selectedWeekKey);
+      const gData = getGroceryData(selectedWeekKey);
+      gData.extras = gData.extras || [];
+      gData.extras.push(val);
       inp.value = '';
-      saveState(); renderExtras();
+      writeKeyJSON(gKey, gData);
+      renderExtras();
       showToast(`Added "${val}" to grocery list.`);
     };
-
     window.copyWhatsAppMenu = function() {
       const wkInfo = getWeekInfo(selectedWeekKey);
-      const wkData = ensureWeek(selectedWeekKey);
+      const wkData = getWeekData(selectedWeekKey);
       let text = `🍽️ *ManaMenu — ${wkInfo.year} ${wkInfo.label}*\n\n`;
       wkInfo.dates.forEach((d, idx) => {
         const dm = wkData.meals.filter(m => m.dayIdx === idx);
@@ -2008,38 +2138,38 @@
       });
       copyTextToClipboard(text, 'Weekly Menu copied for WhatsApp!');
     };
-
     window.copyWhatsAppGrocery = function() {
       const wkInfo = getWeekInfo(selectedWeekKey);
-      const wkData = ensureWeek(selectedWeekKey);
-      const groups = { 'Produce (Fruits & Veggies)': new Set(), 'Grains, Dals & Spices': new Set(), 'Dairy, Eggs & Meat': new Set(), 'Other': new Set() };
-      wkData.meals.forEach(m => (getFoodById(m.foodId).ingredients || []).forEach(ing => (groups[ing.g] || groups['Other']).add(ing.n)));
-      (state.extraGroceries[selectedWeekKey] || []).forEach(i => groups['Other'].add(i));
-      const checked = state.groceryChecked[selectedWeekKey] || {};
+      const wkData = getWeekData(selectedWeekKey);
+      const gData = getGroceryData(selectedWeekKey);
+      const groups = {};
+      GROCERY_GROUPS.forEach(g => groups[g] = new Set());
+      wkData.meals.forEach(m => (getFoodById(m.foodId).ingredients || []).forEach(ing => (groups[ing.g] || groups['Pantry/Spices']).add(ing.n)));
+      (gData.extras || []).forEach(x => groups['Pantry/Spices'].add(x));
+      const checked = new Set(gData.checked || []);
       let text = `🛒 *ManaMenu Grocery List — ${wkInfo.label}*\n\n`;
       Object.entries(groups).forEach(([g, set]) => {
         if (!set.size) return;
         text += `*${g}:*\n`;
-        Array.from(set).forEach(i => { text += `${checked[i] ? '✅' : '⬜'} ${i}\n`; });
+        Array.from(set).forEach(i => { text += `${checked.has(i) ? '✅' : '⬜'} ${i}\n`; });
         text += `\n`;
       });
       copyTextToClipboard(text, 'Grocery List copied for WhatsApp!');
     };
 
-    // Backup Export / Import
-    window.openBackupModal = function() {
-      document.getElementById('modal-backup').classList.remove('hidden');
-      lucide.createIcons();
-    };
+    // JSON Backup & Restore
+    window.openBackupModal = function() { document.getElementById('modal-backup').classList.remove('hidden'); lucide.createIcons(); };
     window.exportBackupJSON = function() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const data = {};
+      listAllLocalSyncKeys().forEach(k => { data[k] = readKeyJSON(k, null); });
+      const blob = new Blob([JSON.stringify({ app: 'ManaMenu', exportedAt: new Date().toISOString(), keys: data }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `manamenu-backup-${selectedYear}.json`;
+      a.download = `manamenu-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Full-Year Backup downloaded!');
+      showToast('Backup JSON downloaded!');
     };
     window.importBackupJSON = function(e) {
       const file = e.target.files[0];
@@ -2048,17 +2178,14 @@
       reader.onload = function(ev) {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && parsed.members && parsed.weeks) {
-            state = parsed;
-            saveState();
-            closeModal('modal-backup');
-            renderAll();
-            showToast('Backup restored successfully!');
-          } else {
-            showToast('Invalid ManaMenu backup file.');
-          }
+          const keysObj = parsed.keys || parsed;
+          if (!keysObj || typeof keysObj !== 'object') throw new Error('Invalid format');
+          Object.entries(keysObj).forEach(([k, v]) => { writeKeyJSON(k, v); });
+          closeModal('modal-backup');
+          renderAll();
+          showToast('Backup restored & queued for sync!');
         } catch (err) {
-          showToast('Could not read JSON file.');
+          showToast('Invalid JSON backup file.');
         }
       };
       reader.readAsText(file);
@@ -2073,13 +2200,33 @@
       if (activeTab === 'dashboard') renderDashboard();
       if (activeTab === 'library') renderFoodLibrary();
       if (activeTab === 'extras') renderExtras();
+      updateSyncPillUI();
       lucide.createIcons();
     }
 
     // ==================== BOOTSTRAP ====================
     window.addEventListener('DOMContentLoaded', () => {
-      loadOrSeedState();
+      loadSyncMeta();
+      const connectedFromHash = checkSyncHashOnLoad();
+      seedFirstTimeLocalIfNeeded(connectedFromHash);
       switchTab('planner');
+      startSyncLoops();
+
+      if (isSyncConfigured()) {
+        pullFromCloud({ silent: !connectedFromHash });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isSyncConfigured()) {
+          pullFromCloud({ silent: true });
+        }
+      });
+      window.addEventListener('online', () => {
+        if (isSyncConfigured()) {
+          pushDirtyKeys();
+          pullFromCloud({ silent: true });
+        }
+      });
     });
   </script>
 </body>
